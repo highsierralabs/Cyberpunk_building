@@ -23,7 +23,7 @@ that skill first, then this file.
 | Ceiling | None named (full mode; the local notes set no standing ceiling for full mode) |
 | Usage at start | Unreadable. Two sources disagree: `~/.claude/usage-log/latest-<this session>.json` at 14:01 said 7-day 22%, `cost.total_cost_usd` 1.27; the statusline cache said 7-day 14% with a timestamp of 2026-12-12 07:05 (stale). Both recorded; neither is taken as the figure |
 | Meter | Not known: whether the session's cost counts subagents has not been established (local notes) |
-| Delivery | Private GitHub remote, created by the orchestrator, pushed at milestones and at the release (the brief: "set up a private remote repo"). URL recorded when it is created |
+| Delivery | Private GitHub remote https://github.com/highsierralabs/Cyberpunk_building (created 14:56, visibility read back as PRIVATE), pushed by the orchestrator at milestones and at the release (the brief: "set up a private remote repo") |
 
 **The brief, word for word:**
 
@@ -92,7 +92,8 @@ approval; no second question was asked.
 - 14:21, answers received; 4 active minutes (19 idle minutes taken out)
 - 14:36, design 1 committed and put to the operator; 19 active minutes
 - 14:54, approved with a rider; 19 active minutes (18 idle minutes taken out)
-- 14:58, rider applied, approval recorded; 23 active minutes
+- 14:56, rider applied, approval recorded and tagged, private remote created and pushed; 21 active minutes
+- 14:59, T00 executor started (Opus 5.5, background); 24 active minutes
 
 **Waits on the operator.**
 
