@@ -38,13 +38,15 @@ modules' content.
 
 Consumes the whole scene and `core`. Provides `build(ctx)` into `CPB_shots` (cameras named
 `shots.<name>`, the loop camera `shots.loop`, render settings per shot stored as custom
-properties), `core.layout.SHOT_NAMES` filled through a contract change request if T00 left
-it as a placeholder, and in `tools/`: `render-stills.mjs` (all or `--shot`), `render-loop.mjs`
+properties), each camera tagged `cpb_shot = "<name>"` with `core.scene.tag` (the checks find
+the shots by that tag; there is no fixed list in `core.layout`), and in `tools/`: `render-stills.mjs` (all or `--shot`), `render-loop.mjs`
 (`--frames a-b`, `--res`, `--samples`), `encode-loop.mjs` (ffmpeg, H.264 `yuv420p`; also the phone copy of R10: the loop five
 times, H.264 Main, `+faststart`, no audio, as `architecture.md` §5 sets),
 `loop-seam.mjs`, `release-build.mjs` (build, render, encode, copy into a target folder given
-on the command line), `release-check.mjs`. `tests/shots/` contributes `loop-seam` and
-`cameras-render` cases to the gate.
+on the command line), `release-check.mjs docs/release` (cases `release-file`, `release-stills`, `release-loop`,
+`release-phone`, written in the `gcg-result/1` form under the evidence runner as T00's gate
+does; file names in `AGENTS.md` §5a). `tests/shots/` contributes the `loop-seam` case to
+the gate's scene checks (`cameras-render` is already T00's, in `tests/checks/checks_r1.py`).
 
 ## 5. Plan of work
 
