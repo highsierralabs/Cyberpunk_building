@@ -1,0 +1,13 @@
+# Keep LF in the working tree on every checkout, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Binary outputs of Blender and the renders: never diffed, never converted.
+*.blend binary
+*.blend1 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.exr binary
+*.mp4 binary
+*.webm binary
+*.gif binary
