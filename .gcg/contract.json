@@ -1,0 +1,109 @@
+{
+  "schema": "gcg-contract/1",
+  "requirements": { "source": "architecture.md" },
+  "inputs": {
+    "code": {
+      "include": ["src/**", "scripts/**", "tests/**", "tools/**", "plans/**", "stack.json"],
+      "exclude": ["scripts/gcg-evidence.mjs", "**/__pycache__/**"]
+    },
+    "release": {
+      "include": ["tools/**", "tests/**", "scripts/lib/**", "stack.json", "docs/release/**"],
+      "exclude": ["**/__pycache__/**"]
+    }
+  },
+  "checks": {
+    "gate": {
+      "adapter": "result",
+      "run": ["node", "scripts/gate.mjs"],
+      "cwd": ".",
+      "timeout_s": 900,
+      "inputs": ["code"],
+      "subject": "source",
+      "requested": { "device": "CUDA" },
+      "policy": {
+        "required_cases": [
+          "plans-check", "py-compile", "unit-tests", "build", "modules-present", "scene-checks",
+          "file-reopens", "cameras-render",
+          "cafe-structure", "cafe-window-warm", "stair-reaches-galleries",
+          "neon-present", "holo-animated", "atmosphere-present", "dark-with-accents",
+          "pixel-textures", "low-poly",
+          "street-dressing", "figures-placed",
+          "rebuild-from-source"
+        ]
+      }
+    },
+    "release-check": {
+      "adapter": "result",
+      "run": ["node", "tools/release-check.mjs", "docs/release"],
+      "cwd": ".",
+      "timeout_s": 1800,
+      "inputs": ["release"],
+      "subject": "artifact",
+      "artifact": "docs/release/cyberpunk_building.blend",
+      "requested": { "device": "CUDA" },
+      "policy": {
+        "required_cases": ["release-file", "release-stills", "release-loop", "release-phone"]
+      }
+    }
+  },
+  "obligations": {
+    "gate-green": {
+      "requirement": null, "owner": "orchestrator", "evidence": "check", "check": "gate",
+      "subject": "source"
+    },
+    "r1-opens-renders": {
+      "requirement": "R1", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["file-reopens", "cameras-render"], "subject": "source"
+    },
+    "r2-building": {
+      "requirement": "R2", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["cafe-structure", "cafe-window-warm", "stair-reaches-galleries"], "subject": "source"
+    },
+    "r3-neon-night": {
+      "requirement": "R3", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["neon-present", "holo-animated", "atmosphere-present", "dark-with-accents"], "subject": "source"
+    },
+    "r4-pixel-lowpoly": {
+      "requirement": "R4", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["pixel-textures", "low-poly"], "subject": "source"
+    },
+    "r5-street-people": {
+      "requirement": "R5", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["street-dressing", "figures-placed"], "subject": "source"
+    },
+    "r8-rebuildable": {
+      "requirement": "R8", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["rebuild-from-source"], "subject": "source"
+    },
+    "r1-release-file": {
+      "requirement": "R1", "owner": "operator", "evidence": "check", "check": "release-check",
+      "cases": ["release-file"], "subject": "artifact",
+      "artifact": "docs/release/cyberpunk_building.blend"
+    },
+    "r6-stills": {
+      "requirement": "R6", "owner": "operator", "evidence": "check", "check": "release-check",
+      "cases": ["release-stills"], "subject": "artifact"
+    },
+    "r7-loop": {
+      "requirement": "R7", "owner": "operator", "evidence": "check", "check": "release-check",
+      "cases": ["release-loop"], "subject": "artifact"
+    },
+    "r10-phone-file": {
+      "requirement": "R10", "owner": "operator", "evidence": "check", "check": "release-check",
+      "cases": ["release-phone"], "subject": "artifact"
+    },
+    "r10-phone-report": {
+      "requirement": "R10", "owner": "operator", "evidence": "observation",
+      "subject": "artifact", "artifact": "docs/release/cyberpunk_building_loop_phone.mp4"
+    }
+  },
+  "boundaries": {
+    "release": {
+      "requires": [
+        "gate-green", "r1-opens-renders", "r2-building", "r3-neon-night", "r4-pixel-lowpoly",
+        "r5-street-people", "r8-rebuildable", "r1-release-file", "r6-stills", "r7-loop",
+        "r10-phone-file", "r10-phone-report"
+      ]
+    }
+  }
+}

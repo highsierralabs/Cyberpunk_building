@@ -27,17 +27,30 @@ node scripts/plans-check.mjs --unowned         # every plan parses; every file h
 ffmpeg -version ; ffprobe -version              # 9.0.2  [O]
 ```
 
-T00 creates these (`[I]` until T00 is done; the orchestrator then runs each and corrects
-this list):
+Built by T00; each run by the orchestrator on 2026-12-13 after T00 `[O]`:
 
 ```
-node scripts/gate.mjs                           # the gate (architecture.md §6)
-node scripts/check-task.mjs T02                 # the per-task check: core + one module, its tests, a preview
-node scripts/build.mjs [--only cafe] [--out build/x.blend]   # headless build of the scene
-node scripts/harness.mjs --only cafe --view cafe --out .tmp/T02/cafe.png [--samples 32] [--res 960x540] [--atmos]
-node scripts/test.mjs [--module cafe]           # the in-Blender unit tests
-node scripts/gcg-evidence.mjs status            # the evidence harness (orchestrator)
+node scripts/gate.mjs                    # the gate (architecture.md §6); fails while a module is missing
+node scripts/gate.mjs --allow-missing    # passes with missing modules, listed as qualifications (10.4 s with none present)
+node scripts/check-task.mjs T02          # per-task check: compile, the module's tests, a build of core + the module,
+                                         #   the checks that need only it, a preview .tmp/T02/check.png (look at it)
+node scripts/build.mjs [--only cafe] [--skip x] [--out build/x.blend]   # headless build -> build/cyberpunk_building.blend
+node scripts/harness.mjs --only cafe --view cafe --out .tmp/T02/cafe.png [--res 960x540] [--samples 32] [--atmos] [--frame N]
+                                         # one module on the neutral stage (1.5 s render at 960x540, 32 samples)
+node scripts/harness.mjs --only none --view test_wall --out .tmp/x.png  # the stage alone
+node scripts/test.mjs --module core      # in-Blender unit tests (54 pass for core, 0.7 s); --module <m> for yours
+node scripts/gcg-evidence.mjs status     # the evidence harness (orchestrator only)
 ```
+
+`--view` names (`core.layout.MODULE_VIEWS`): `hero`, `building`, `roof`, `cafe`,
+`cafe_close`, `stairway`, `street`, `signs`, `figures`, `atmos`, `shots`, `test_wall`.
+`--atmos` adds the `atmos` module and drops the stage's own brighter light (the stage is lit
+brighter than the night so a module alone is readable).
+
+Live Blender (orchestrator only), through the MCP's `execute_blender_code`:
+`exec(open(r"<repo>\scripts\mcp_rebuild.py").read(), {"CPB_ROOT": r"<repo>", "CPB_OPTIONS": {"view": "hero"}})`
+rebuilds the scene from the scripts into the open session (options `only`, `skip`, `view`,
+`frame`); it leaves Blender's preferences alone `[O]`.
 
 ### Who edits this file
 
@@ -121,6 +134,27 @@ by the orchestrator.
 | Principled BSDF `Transmission`, `Emission` | `Transmission Weight`, `Emission Color`, `Emission Strength` `[O]` |
 | `BLENDER_EEVEE_NEXT` | `BLENDER_EEVEE` `[O]` |
 
+### Observed by T00
+
+- A generated image whose pixels were never written does not pack: `pack()` does nothing,
+  silently `[O: T00]`. Make images with `core.pixel.Canvas.to_image`; `core.runner` packs
+  every image at the end of a build.
+- The Mix node's sockets share names across data types (`A`, `B`, `Result` for float,
+  vector and colour); by name you get the float one. Use identifiers (`A_Color`, `B_Color`,
+  `Result_Color`, `Factor_Float`) through `core.materials.sock` `[O: T00]`.
+- `Object.matrix_world` is stale until the depsgraph updates; `core.geom` computes the
+  matrix itself for UVs `[O: T00]`.
+- A Python error in a `-P` script fails the process only with `--python-exit-code 1`; the
+  kit's runners pass it `[O: T00]`.
+- `src/` reads no file at all: the `rebuild-from-source` check fails on `open(`,
+  `images.load` and the like anywhere in `src/` `[O: T00]`. Tools in `tools/` may read
+  render output; scene code may not.
+- The checks find things by tags (`core.scene.TAGS`, set with `core.scene.tag(obj, key,
+  value)`): `cpb_neon`, `cpb_hologram`, `cpb_figure`, `cpb_fog`, `cpb_rain`, `cpb_step`,
+  `cpb_door`, `cpb_gallery`, `cpb_prop` (with a kind), `cpb_shot`, `cpb_glass`,
+  `cpb_module_light`, `cpb_slot`, `cpb_part`, `cpb_instancer`. Read the docstrings in
+  `scene.py` for which check reads each. An untagged thing is invisible to the checks.
+
 ### Animation and the loop
 
 - Every animation is periodic over `core.anim.LOOP_FRAMES` (288 frames at 24 fps), so that
@@ -132,6 +166,12 @@ by the orchestrator.
   `__import__` `[O]`. The gate fails on a driver that is not simple.
 - With `scene.cycles.use_animated_seed = False`, frame 25 of a 24-frame loop rendered within
   0.000071 (mean, 0-1) of frame 1 and frame 13 differed by 0.046 `[O]`.
+- The Cycles F-modifier repeats with a period of last key minus first key: a loop needs a
+  closing key at frame 289 equal to frame 1. Every `core.anim` writer adds it; hand-written
+  keyframes must too `[O: T00]`.
+- Something that moves an even number of whole periods per loop is back in place at frame
+  145, half way. For rain, prefer an odd number of wraps per loop, so the mid-loop frame
+  differs from frame 1 (the seam check compares them) `[O: T00]`.
 
 ### The pixel look
 
@@ -251,6 +291,13 @@ Before a task is reported done, each from a run the agent made itself:
   verified.
 
 Never claim a check you did not run. A check proves only what it tested.
+
+## 5a. Release file names
+
+Fixed for the evidence contract (`.gcg/contract.json`): `docs/release/cyberpunk_building.blend`,
+`docs/release/stills/<shot>.jpg`, `docs/release/cyberpunk_building_loop.mp4`,
+`docs/release/cyberpunk_building_loop_phone.mp4`. `tools/release-check.mjs docs/release`
+reports the cases `release-file`, `release-stills`, `release-loop`, `release-phone`.
 
 ## 6. Git
 

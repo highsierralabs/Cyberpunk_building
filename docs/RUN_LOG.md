@@ -94,6 +94,8 @@ approval; no second question was asked.
 - 14:54, approved with a rider; 19 active minutes (18 idle minutes taken out)
 - 14:56, rider applied, approval recorded and tagged, private remote created and pushed; 21 active minutes
 - 14:59, T00 executor started (Opus 5.5, background); 24 active minutes
+- 15:41, T00 reported done; checked by the orchestrator (core tests 54 pass, gate --allow-missing PASS 10.4 s, check-task T00 PASS 13.4 s, harness and build run, test wall looked at, mcp_rebuild.py run in the live Blender through the MCP); committed 5cb5a7b; 66 active minutes
+- 15:44, AGENTS.md brought up to date, evidence contract written and validated (status: 12 obligations not_run, R9 manual), T01 to T07 marked ready; 69 active minutes
 
 **Waits on the operator.**
 
@@ -130,6 +132,9 @@ say in. One line each, with where the reasoning is.
 | Date | Decision | Where it is recorded |
 |---|---|---|
 | 2026-12-13 | "Use large mode" read as the skill's full mode | Kickoff, above |
+| 2026-12-13 | R3 keeps four gate cases (`neon-present`, `holo-animated`, `atmosphere-present`, `dark-with-accents`), one over the check budget's three a commitment: R3 bundles three promises and the mood, and section 6 of the approved design names all four | Evidence contract `r3-neon-night`; T00 plan Surprises 8 |
+| 2026-12-13 | T00's 17 planted faults count as the executor's showing that each case can fail (case level), not as the output-path faults of the check budget, which are planted before the first review round | T00 plan Surprises 9 |
+| 2026-12-13 | The street's far side moved to y = -13 with a far sidewalk, so the hero camera has room (a starting value of architecture section 3) | T00 plan T00-D1 |
 | 2026-12-13 | The phone deliverable made as the loop five times in one H.264 Main file with `faststart`, landscape 1080p, handed over through the private repository | `architecture.md` D-10 |
 
 ## Incidents
