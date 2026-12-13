@@ -1,0 +1,130 @@
+# Run log: Cyberpunk Building
+
+The record of how this build was run: what was asked for, what was agreed, what changed,
+and what went wrong along the way. Written only by the orchestrating agent, at the time
+each thing happens. Times are read from the clock when the thing happens, never
+estimated ahead: a time is written after its event, from the clock or from the event's own
+record (a file's time, a commit's), and a row for something still to come stays empty.
+The design is in [architecture.md](../architecture.md); the work is in
+[plans/](../plans/README.md).
+
+This build was started with the `go-claude-go` skill. An agent picking the run up reads
+that skill first, then this file.
+
+## Kickoff
+
+| | |
+|---|---|
+| Started | 2026-12-13 13:59 (PST), first clock reading |
+| Mode | Full. The brief says "use large mode"; the skill's modes are small and full, and "large" is read as full. It fits: a large scene with several modules (building shell, coffee shop, apartments and stair, street, signs and holograms, figures, atmosphere, cameras and renders) that parallel executors can build |
+| Main session model | Opus 5.5 (`claude-opus-5-5`), read from the session's usage log |
+| Subagent models | Opus 5.5, the session's model (local notes: subagents run on the session's model; never Fable). Codex (`gpt-6.2-astra`) reviews only |
+| Review count | One round on the product and one confirmation of its repairs, with one more repair and confirmation held in reserve for a blocker; every request counted. Reviewer: Codex Astra, `codex exec -m gpt-6.2-astra`; the section 1 probe at 14:0x answered "ok" with header `model: gpt-6.2-astra` |
+| Ceiling | None named (full mode; the local notes set no standing ceiling for full mode) |
+| Usage at start | Unreadable. Two sources disagree: `~/.claude/usage-log/latest-<this session>.json` at 14:01 said 7-day 22%, `cost.total_cost_usd` 1.27; the statusline cache said 7-day 14% with a timestamp of 2026-12-12 07:05 (stale). Both recorded; neither is taken as the figure |
+| Meter | Not known: whether the session's cost counts subagents has not been established (local notes) |
+| Delivery | Private GitHub remote, created by the orchestrator, pushed at milestones and at the release (the brief: "set up a private remote repo"). URL recorded when it is created |
+
+**The brief, word for word:**
+
+> Use the Blender mcp and make a detailed cyberpunk building (neon lights, hologram advertisements, dark and brooding atmosphere) with pixel textures and low poly topography. It should be an apartment building with a stairway leading to some non-enterable apartments on the right, and a cozy coffee shop with large pane windows on the left. Be ambitious. Make it beautiful, detailed, dense. Use the workspace git_governance, set up a private remote repo, use large mode, use the evidence harness. Folder: Cyberpunk_building
+
+The brief settled: the folder and name, the delivery (private remote), the mode (large,
+read as full), the git governance baseline, and the evidence harness. The questions below
+covered what it left open.
+
+**Opening questions.** Asked in one call at 14:02; answered at 14:21. Each question, the
+options offered (recommended first), and the answer given.
+
+1. "Cyberpunk Building (folder Cyberpunk_building, tag prefix cyberpunk-building): what
+   should the first release deliver?"
+   - Scene + stills + loop (Recommended): "A .blend built entirely by Python scripts in the repo, 6-8 finished renders from set cameras (4K hero, coffee-shop window, stairway, holograms), and a 10-15 s seamless loop video: flickering neon, animated hologram ads, rain, slow camera drift."
+   - Scene + stills only: "Same scene and renders, no animation; the time goes into more detail instead."
+   - Stills + loop + web viewer: "Adds an orbitable browser version (glTF + three.js). Much bigger: a second renderer whose look has to match Blender's."
+   - **Answer: "Scene + stills + loop (Recommended)"**
+2. "Cyberpunk Building: how much of the world around the building?"
+   - Building in its street (Recommended): "The building plus sidewalk, a wet street slice with puddles, flanking walls in silhouette, overhead cables, props (vending machine, bikes, bins, steam vents), rain and fog. Cameras at street level."
+   - Diorama on a plinth: "The building as a cut-out block in darkness, readable from every side; isometric-style hero shot."
+   - Street + background city: "The first option plus distant towers, flying traffic and a sky of signs. More to build, less detail per item."
+   - **Answer: "Building in its street (Recommended)"**
+3. "Cyberpunk Building: should there be people?"
+   - Low-poly figures (Recommended): "A barista and 2-3 customers in the coffee shop, someone on the stairs, a passer-by with an umbrella. Posed, with small loop motion at most; no rigged animation."
+   - Signs of life only: "No figures: steam off cups, lit windows, a cat, laundry, a parked bike. Avoids figures that can look crude."
+   - **Answer: "Low-poly figures (Recommended)"**
+4. "Cyberpunk Building: the Blender MCP can't reach Blender. Blender is closed, and its MCP
+   add-on on disk is outdated (protocol 11; the server wants 18). How should I fix it?"
+   - I update and launch it (Recommended): "I run `uvx mcp-for-blender install-addon` (replaces the add-on file in your Blender 5.2 add-ons folder), then start Blender 5.2 on your desktop with the MCP server on, open for the build. Headless Blender still does the reproducible builds and the gate."
+   - You'll do it: "You update/enable the add-on and click Connect; I wait for the connection before the design prototype."
+   - Skip the MCP: "Headless Blender only. The brief's 'use the Blender mcp' would then be unmet."
+   - **Answer: "I update and launch it (Recommended)"**
+
+What was done on answer 4: the old add-on file was copied to the session scratchpad,
+`uvx mcp-for-blender install-addon` wrote the new one (protocol 19), Blender 5.2.2 LTS was
+started at 14:22 and its add-on auto-started the server; `get_addon_status` then
+answered with `blender_version: 5.2.2 LTS`, `protocol_version: 19`, `up_to_date: true`.
+All asset libraries and 3D generators of the add-on are off, and stay off (nothing that
+costs money).
+
+## Design approval
+
+| Design | Tag | Approved | The operator's words |
+|---|---|---|---|
+
+## Clock
+
+- 13:59, run started (first clock reading), 0 active minutes
+- 14:02, opening questions asked, 3 active minutes
+- 14:21, answers received; 4 active minutes (19 idle minutes taken out)
+
+**Waits on the operator.**
+
+- Asked 14:02, answered 14:21: the opening questions. Idle 14:02 to 14:21 (nothing of the run was working): 19 minutes.
+
+## Design changes
+
+Requests to change something under "What is agreed" in architecture.md. One row each, and
+a section below the table for each with: the agreed item it touches, the evidence, the
+options with what each costs and which was recommended, what was blocked meanwhile, and the
+operator's answer word for word.
+
+| Id | Raised | Agreed item | What | State | Design tag after |
+|---|---|---|---|---|---|
+
+None so far.
+
+## Reviews
+
+One row per request to the reviewer, opened when the request is sent and filled in when
+it comes back. "Model as reported" is read from the reviewing tool's own output. "Round"
+is numbered against the agreed count ("1 of 2"); a stranger's-eyes pass has a row too,
+marked as testing.
+
+| Round | When | What was reviewed | Reviewer | Model as reported | Findings | Confirmed | Fixed in |
+|---|---|---|---|---|---|---|---|
+
+## Decisions made for the operator
+
+Calls that did not touch what was agreed but that the operator might still have wanted a
+say in. One line each, with where the reasoning is.
+
+| Date | Decision | Where it is recorded |
+|---|---|---|
+| 2026-12-13 | "Use large mode" read as the skill's full mode | Kickoff, above |
+
+## Incidents
+
+Things that went wrong with the run itself, not with the build. Added when they happen.
+
+| Id | When | What happened | What it cost | How it stands |
+|---|---|---|---|---|
+
+None so far.
+
+## Resumptions
+
+| When | By | From what state |
+|---|---|---|
+
+## Closeout
+
+To be written at the end of the run.
