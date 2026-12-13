@@ -1,0 +1,65 @@
+"""Build the scene headless and save it.
+
+  blender -b --factory-startup --python-exit-code 1 -P src/build.py -- \
+      [--out build/cyberpunk_building.blend] [--only a,b] [--skip a,b] [--extra-modules DIR]
+
+Prints one line per module ("[build] cafe: 412 objects, 0.8 s" or "[build] cafe: not
+present"), the totals, and the saved path. `--extra-modules DIR` adds a directory where
+`cpb.<module>` may also be found (test-only toy modules; never used by the gate's build).
+`node scripts/build.mjs` runs this.
+"""
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import bpy  # noqa: E402
+
+
+def _args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    opt = {"out": os.path.join(os.path.dirname(HERE), "build", "cyberpunk_building.blend"),
+           "only": None, "skip": [], "extra": []}
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--out":
+            opt["out"] = argv[i + 1]
+            i += 2
+        elif a == "--only":
+            opt["only"] = [] if argv[i + 1] == "none" else [s for s in argv[i + 1].split(",") if s]
+            i += 2
+        elif a == "--skip":
+            opt["skip"] = [s for s in argv[i + 1].split(",") if s]
+            i += 2
+        elif a == "--extra-modules":
+            opt["extra"].append(os.path.abspath(argv[i + 1]))
+            i += 2
+        else:
+            raise SystemExit("[build] unknown argument %r" % a)
+    return opt
+
+
+def main():
+    opt = _args()
+    from cpb.core import runner
+    for p in opt["extra"]:
+        runner.add_module_path(p)
+        print("[build] extra module path: %s" % os.path.basename(p))
+    print("[build] Blender %s" % bpy.app.version_string)
+    t0 = time.time()
+    sc = runner.fresh(bpy.context.scene)
+    rec = runner.run(sc, only=opt["only"], skip=opt["skip"], factory_startup="--factory-startup" in sys.argv)
+    out = os.path.abspath(opt["out"])
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=out, compress=False, relative_remap=True)
+    print("[build] saved %s (%.1f MB) in %.1f s" % (os.path.relpath(out, os.path.dirname(HERE)),
+                                                      os.path.getsize(out) / 1e6, time.time() - t0))
+    print("[build] modules not present: %s" % (", ".join(rec["missing"]) or "none"))
+
+
+if __name__ == "__main__":
+    main()
