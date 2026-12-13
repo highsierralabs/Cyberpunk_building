@@ -69,16 +69,35 @@ costs money).
 
 | Design | Tag | Approved | The operator's words |
 |---|---|---|---|
+| 1 | `cyberpunk-building-design-1` | 2026-12-13 14:54 | "1 approved and build with on rider, include Phone playback of of the loop videe as a deliverable." |
+
+The question asked, at 14:36: "Cyberpunk Building design 1 is committed in
+C:\highsierralabs\Cyberpunk_building (architecture.md, AGENTS.md, plans/). Approving creates
+the private GitHub repo, pushes the design, and starts the build: foundation, then 7
+parallel module tasks, then shots, polish, Codex Astra review and release, with no further
+questions unless an agreed item (A1-A7) has to change. Approve?" Options: "Approve and build
+(Recommended)", "Change something", "Stop here". The answer is the text above.
+
+The rider was applied in the approval commit, before the tag: the bullet "The loop on a
+phone" in §1, requirement R10 (a phone-ready copy of the loop that plays on the operator's
+Android phone, verified by their report), R10 in agreed row A2, the phone copy's targets in
+§5, R10's row and the `release-phone` check in §6, the gap rewritten, decision D-10, and
+`plans/T08-shots.md` given the phone copy. Read as the operator's change made with the
+approval; no second question was asked.
 
 ## Clock
 
 - 13:59, run started (first clock reading), 0 active minutes
 - 14:02, opening questions asked, 3 active minutes
 - 14:21, answers received; 4 active minutes (19 idle minutes taken out)
+- 14:36, design 1 committed and put to the operator; 19 active minutes
+- 14:54, approved with a rider; 19 active minutes (18 idle minutes taken out)
+- 14:58, rider applied, approval recorded; 23 active minutes
 
 **Waits on the operator.**
 
 - Asked 14:02, answered 14:21: the opening questions. Idle 14:02 to 14:21 (nothing of the run was working): 19 minutes.
+- Asked 14:36, answered 14:54: the design approval. Idle 14:36 to 14:54: 18 minutes.
 
 ## Design changes
 
@@ -110,6 +129,7 @@ say in. One line each, with where the reasoning is.
 | Date | Decision | Where it is recorded |
 |---|---|---|
 | 2026-12-13 | "Use large mode" read as the skill's full mode | Kickoff, above |
+| 2026-12-13 | The phone deliverable made as the loop five times in one H.264 Main file with `faststart`, landscape 1080p, handed over through the private repository | `architecture.md` D-10 |
 
 ## Incidents
 

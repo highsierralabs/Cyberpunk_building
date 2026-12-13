@@ -9,7 +9,8 @@ generated entirely by Python scripts in this repository, built and looked at in 
 operator's live Blender through the Blender MCP, and delivered as a `.blend` file, a set of
 finished stills and a seamless loop video.
 
-Status: design 1, put to the operator for approval, not yet approved.
+Status: approved by the operator, 2026-12-13, tag cyberpunk-building-design-1, with the
+operator's rider applied (R10, phone playback of the loop).
 
 Evidence tags: `[O]` observed in this build on this machine; `[N]` observed in a
 neighbouring build on this machine (`banana_animation`, Blender 5.2.2, Cycles); `[W]` from a
@@ -43,6 +44,8 @@ web source in `AGENTS.md` Sources; `[I]` inferred, not tested; `[M]` from memory
   building, the coffee-shop window, the stairway, the holograms, and more.
 - **A seamless loop.** A 10 to 15 second 1080p video: flickering neon, animated holograms,
   rain, a slow camera drift; played on repeat it shows no jump.
+- **The loop on a phone.** A phone-ready copy of the loop, in the private repository, that
+  plays on the operator's Android phone and shows the seamless repeat without a loop setting.
 - **The means to make it again.** The scripts that build the scene and render the stills and
   the loop, in this repository, needing only Blender 5.2 and ffmpeg.
 
@@ -59,6 +62,7 @@ web source in `AGENTS.md` Sources; `[I]` inferred, not tested; `[M]` from memory
 | R7 | **A seamless loop.** A 10 to 15 second 1080p video of the street at night with flickering neon, animated holograms, rain and a slow camera drift, which plays on repeat with no visible jump at the seam. Unacceptable: a pop, a skip or a change of light at the seam; rain or a hologram that stops | gate, release check, inspection |
 | R8 | **Rebuildable from this repository.** Its scripts rebuild the `.blend` and render the stills and the loop with Blender 5.2 and ffmpeg alone: no downloaded assets, no paid generators, no outside image files | gate, release check |
 | R9 | **Made with the Blender MCP.** The scene is built and looked at in the operator's live Blender through the Blender MCP during the build, and the released file is opened there and every camera looked at before the release | recorded inspection |
+| R10 | **Plays on the operator's phone.** A phone-ready copy of the loop video, delivered in the private repository, plays on the operator's Android phone: it starts without stalling, plays smoothly, and runs the loop several times in a row so the seamless repeat shows without a loop setting. Unacceptable: a file the phone will not open, stutter, a visible jump at a repeat | release check, the operator's report |
 
 "Beautiful" is the intent behind all of these, not a requirement a check can decide: it is
 judged by eye, in a recorded inspection of every still by the orchestrator and, at the
@@ -87,8 +91,10 @@ Known gaps (cannot be verified here, or known to be limited):
   operator's at the release.
 - **One machine.** Rendered and timed on one RTX 4070 SUPER with CUDA; render times elsewhere
   are unknown. Only Blender 5.2.2 LTS is tried.
-- **Phone playback** of the loop video is not tried here (an H.264 file the operator's
-  Android phone should play; their check, if they want it).
+- **Phone playback** (R10) cannot be tried on this machine: it rests on the operator's own
+  report from their Android phone, handed the release file through the private repository.
+  The release check reads the file's encoding; whether it plays well is the operator's word.
+  If the operator has not reported by the closeout, R10 is named there as unverified.
 - **Seam at full quality.** The seam is measured at low resolution in the gate and on the
   full-quality frames at the release; denoising can differ slightly from frame to frame, so
   "no visible jump" is finally an inspection of the video.
@@ -241,6 +247,7 @@ Starting values: the build may move any of them, with a decision-log entry.
 | Low poly | no Subdivision or Multiresolution modifier; no smooth-shaded face; at most 3,000 faces an object; at most 400,000 evaluated faces in the scene, rain and other instancers aside |
 | Stills | 3840 x 2160, Cycles 256 samples with denoising, at most 6 minutes each on this machine |
 | Loop | 1920 x 1080, 24 fps, 288 frames (12 s), at most 60 s a frame, H.264 `yuv420p` |
+| Phone copy | the same frames, the loop played five times (60 s), H.264 Main profile, level at most 4.1, `yuv420p`, `+faststart`, at most 50 MB, no audio track |
 | Seam | mean absolute difference between frame 289 and frame 1 at most 0.002 (0-1 scale) at gate resolution; frame 145 against frame 1 at least ten times that |
 | Darkness | hero shot: median luminance at most 0.12; at least 1% of pixels bright and saturated (the neon) |
 | Build | a full headless build in at most 3 minutes |
@@ -265,6 +272,7 @@ says which, and what it leaves unshown.
 | R7 | `loop-seam` (gate size: frame 289 against frame 1, frame 145 against frame 1, the §5 margins); `release-loop` (`ffprobe`: duration 10 to 15 s, 1920x1080, 24 fps, H.264; the full-quality frame 289 against frame 1 within the margin) | pictures; files | headless; the release files | the seam by eye: the orchestrator watches it repeat | gate case and release check, receipts |
 | R8 | `rebuild-from-source` (the gate builds from an empty scene; no external file path in the `.blend`; no network or outside-file read in `src/` and `tools/`) | state; source | headless | another machine: not tried | gate case, receipt |
 | R9 | The orchestrator's MCP sessions: the run log records each build looked at in the live Blender, and at the release the released file opened there and every camera looked at, with the pictures kept outside the build | a person's look | the operator's live Blender | no receipt | manual |
+| R10 | `release-phone` (`ffprobe`: H.264 Main, level, `yuv420p`, `faststart`, duration about five loops, size); then the operator plays the file on their Android phone and reports | files; a person's report | the release file; the operator's phone | everything but the encoding until the operator reports | release check, receipt; observation (`record`, then `record --report`) |
 
 Check budget (full mode, `limits.md` of the skill): at most three cases for each commitment,
 a gate of at most ten minutes, one planted fault on each output path and twelve at most.
@@ -284,20 +292,22 @@ result and any line that qualifies a pass (a CPU fallback, a skipped case).
 **Release checks** (outside the gate, run at the release on the files in `docs/release/`):
 
 - `node tools/release-check.mjs`: `release-file` (the released `.blend` opens, is packed and
-  has every camera), `release-stills`, `release-loop`.
+  has every camera), `release-stills`, `release-loop`, `release-phone`.
+- The operator's report of the phone copy playing on their Android phone (R10).
 - The orchestrator's recorded inspection: every still at full size, the loop watched
   repeating, and R9's look in the live Blender.
 
 ## 7. What is agreed
 
-Proposed to the operator; not yet approved. The rows below change only with the operator's
-approval. Everything else in this file is a starting value: the build may change it and
+Approved by the operator on 2026-12-13 (tag `cyberpunk-building-design-1`), with their rider
+"include Phone playback of of the loop videe as a deliverable" applied as R10 and the bullet
+"The loop on a phone". The rows below change only with the operator's approval. Everything else in this file is a starting value: the build may change it and
 records why in the decision log (§9).
 
 | Id | Agreed | Where |
 |---|---|---|
 | A1 | The user gets what the bold headings of §1 "What the user gets" name; the detail under each is a starting value | §1 |
-| A2 | Requirements R1 to R9 as worded in §1. The numbers and methods in §5 and §6 are targets, not part of this row | §1 |
+| A2 | Requirements R1 to R10 as worded in §1. The numbers and methods in §5 and §6 are targets, not part of this row | §1 |
 | A3 | The non-goals stay non-goals: no background city or flying traffic, no web viewer or game-engine export, no modelled apartment interiors, no rigged or walking characters, no downloaded assets or paid generators, no real brands, no sound | §1 |
 | A4 | Blender 5.2 with Cycles; the whole scene generated by the Python scripts in this repository | §2 |
 | A5 | One frozen layout and one script module per part of the scene, each building into its own collection | §3 |
@@ -343,6 +353,7 @@ only a serial task (T08, T09) or the orchestrator drives it through the MCP.
 | D-06 | The tooling in Node with no dependencies, the scene and its tests in Blender's own Python | Nothing to install; the plan check and the evidence runner are Node already. Rejected: pytest, which is not in Blender's Python, and installing into Blender's Python |
 | D-07 | "Use large mode" read as the skill's full mode | The skill has two modes, small and full |
 | D-08 | The MCP add-on updated and Blender started by the orchestrator | The operator's answer 4 |
+| D-10 | (2026-12-13, at the approval) The phone copy is the loop five times over in one H.264 Main-profile file with `faststart` | The operator's rider asks for phone playback as a deliverable; Android's players do not loop a file by default, so five repeats show the seam; Main profile and `faststart` are the widely playable, quick-starting form. The operator hands it to their phone from the private repository |
 | D-09 | A loop of 288 frames (12 s at 24 fps) | Inside the 10 to 15 s asked for; divisible by 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 72 and 96, so flicker and sprite timings divide it evenly |
 
 ## 10. Open risks

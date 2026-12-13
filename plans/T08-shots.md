@@ -21,9 +21,9 @@ encode to MP4, the seam check, and the release build.
 
 ## 2. Context and orientation
 
-- `architecture.md` §1 (R1, R6, R7), §5 (resolutions, samples, times, file sizes), §6 (the
-  shot checks: `cameras-render`, `loop-seam`, `release-stills`, `release-loop`,
-  `release-file`).
+- `architecture.md` §1 (R1, R6, R7, R10), §5 (resolutions, samples, times, file sizes, the
+  phone copy), §6 (the shot checks: `cameras-render`, `loop-seam`, `release-stills`,
+  `release-loop`, `release-phone`, `release-file`).
 - This is the first task that sees the whole scene. It runs alone; it may drive the live
   Blender through the MCP to frame cameras, with the orchestrator's go-ahead, and must leave
   the scripts as the only source of the cameras.
@@ -40,7 +40,8 @@ Consumes the whole scene and `core`. Provides `build(ctx)` into `CPB_shots` (cam
 `shots.<name>`, the loop camera `shots.loop`, render settings per shot stored as custom
 properties), `core.layout.SHOT_NAMES` filled through a contract change request if T00 left
 it as a placeholder, and in `tools/`: `render-stills.mjs` (all or `--shot`), `render-loop.mjs`
-(`--frames a-b`, `--res`, `--samples`), `encode-loop.mjs` (ffmpeg, H.264 `yuv420p`),
+(`--frames a-b`, `--res`, `--samples`), `encode-loop.mjs` (ffmpeg, H.264 `yuv420p`; also the phone copy of R10: the loop five
+times, H.264 Main, `+faststart`, no audio, as `architecture.md` §5 sets),
 `loop-seam.mjs`, `release-build.mjs` (build, render, encode, copy into a target folder given
 on the command line), `release-check.mjs`. `tests/shots/` contributes `loop-seam` and
 `cameras-render` cases to the gate.
