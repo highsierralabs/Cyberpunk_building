@@ -10,7 +10,10 @@
 //           file stays under 50 MB; default renders/cyberpunk_building_loop_phone.mp4.
 // Either can be turned off with --out none or --phone none. Both are encoded from the PNG
 // frames (the phone copy is not a re-encode of the loop file), the five passes joined by the
-// concat filter.
+// concat filter. Both convert RGB to YUV with the BT.709 matrix and say so in the stream
+// (a player that is not told assumes BT.709 for HD, while ffmpeg converts with BT.601 by
+// default), with a keyframe every two seconds (the stranger's pass, 2026-12-13, found the
+// loop file with two keyframes in 288 frames and an untagged matrix).
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs, secs } from '../scripts/lib/blender.mjs';
@@ -49,11 +52,15 @@ function encode(label, file, extra, loops = 1) {
   // later wrap, so each repeat started one frame earlier: a skip at the seam.)
   const inputs = [];
   for (let i = 0; i < loops; i++) inputs.push(...input);
+  // setparams: the PNGs carry an sRGB transfer tag, which would otherwise pass through.
+  const toYuv = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,'
+    + 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv';
   const join5 = loops > 1
-    ? ['-filter_complex', `${Array.from({ length: loops }, (_, i) => `[${i}:v]`).join('')}concat=n=${loops}:v=1:a=0[v]`, '-map', '[v]']
-    : [];
+    ? ['-filter_complex', `${Array.from({ length: loops }, (_, i) => `[${i}:v]`).join('')}concat=n=${loops}:v=1:a=0[c];[c]${toYuv}[v]`, '-map', '[v]']
+    : ['-vf', toYuv];
   const args = ['-y', '-v', 'error', ...inputs, ...join5, '-frames:v', String(count * loops), '-an',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', String(rate), ...extra, '-movflags', '+faststart', file];
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', String(rate), '-g', String(rate * 2),
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', ...extra, '-movflags', '+faststart', file];
   const r = sh('ffmpeg', args);
   if (r.code !== 0) {
     console.log(`[encode] ${label} FAILED: ${r.err.trim().split('\n').slice(-3).join(' | ')}`);
@@ -69,6 +76,6 @@ if (outFile) {
 }
 if (phoneFile) {
   ok = encode('phone', phoneFile, ['-preset', 'slow', '-profile:v', 'main', '-level:v', '4.1', '-crf', '20',
-    '-maxrate', '6M', '-bufsize', '12M', '-g', String(rate * 2)], PHONE_LOOPS) && ok;
+    '-maxrate', '6M', '-bufsize', '12M'], PHONE_LOOPS) && ok;
 }
 process.exit(ok ? 0 : 1);
