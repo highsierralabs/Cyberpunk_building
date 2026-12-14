@@ -18,6 +18,10 @@ CORNICE_Z0 = 18.85
 REVEAL = 0.24
 GLASS_Y = 0.17
 BACKDROP_Y = 0.78
+BACKDROP_STEP = 0.015
+"""Room backdrops whose pictures overlap (each is wider and taller than its opening) are
+set this much apart in depth, one behind the other, so no two share a plane
+(`rooms.backdrop_depths`)."""
 BALCONY_DECK = 0.16
 """A balcony's slab sits on its floor's level: its deck is this much above it, so the slab
 never hangs below the floor line (the gallery zone ends at 10.2)."""

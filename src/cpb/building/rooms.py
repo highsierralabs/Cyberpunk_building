@@ -11,7 +11,7 @@ import numpy as np
 from cpb.core import font, pixel
 from cpb.core.pixel import Canvas
 
-from . import tex
+from . import plan, tex
 
 ROOM_DENSITY = 30
 CEILING = 2.7
@@ -47,6 +47,31 @@ def canvas_size(w, h, sill, kind):
     win = (int(round(MARGIN["side"] * sx)), int(round((zt - sill - h) * sz)),
            int(round((MARGIN["side"] + w) * sx)), int(round((zt - sill) * sz)))
     return pw, ph, win, zb, zt
+
+
+def backdrop_rect(o):
+    """The backdrop of a glazed opening o as (x0, x1, z0, z1) on the facade, in metres."""
+    pw, ph, win, zb, zt = canvas_size(o.w, o.h, o.sill, o.kind)
+    half = o.w / 2 + MARGIN["side"]
+    base = plan.FL[o.floor]
+    return (o.x - half, o.x + half, base + zb, base + zt)
+
+
+def backdrop_depths(openings=None):
+    """{opening name: y} for every glazed opening's backdrop: plan.BACKDROP_Y, pushed back
+    by plan.BACKDROP_STEP for each layer needed so that no two backdrops whose rectangles
+    overlap share a depth (the first in plan order stays in front)."""
+    openings = [o for o in (plan.OPENINGS if openings is None else openings) if o.glazed]
+    rects, layer = {}, {}
+    for o in openings:
+        r = rects[o.name] = backdrop_rect(o)
+        taken = {layer[n] for n, q in rects.items()
+                 if n != o.name and n in layer and r[0] < q[1] and q[0] < r[1] and r[2] < q[3] and q[2] < r[3]}
+        k = 0
+        while k in taken:
+            k += 1
+        layer[o.name] = k
+    return {n: plan.BACKDROP_Y + k * plan.BACKDROP_STEP for n, k in layer.items()}
 
 
 def draw(state, w, h, sill, kind, seed):

@@ -197,6 +197,7 @@ def windows(ctx, S):
     """Frames, sills, glass, backdrops, curtains and blinds for every opening."""
     rng = ctx.child_rng("windows")
     states, anim_tv = _assign_states(rng)
+    depth = rooms.backdrop_depths()
     frame_keys = ("frame_a", "frame_b", "frame_c")
     made = {"backdrops": [], "animated": []}
     for f in plan.FLOORS:
@@ -256,7 +257,7 @@ def windows(ctx, S):
             mat = materials.emissive_backdrop(ctx.name("room_" + o.name), img, strength)
             base = L.FLOOR_LEVELS[f]
             wdt = o.w + 2 * rooms.MARGIN["side"]
-            bd = geom.panel(ctx, "room_" + o.name, (wdt, zt - zb), (o.x, plan.BACKDROP_Y, base + (zb + zt) / 2),
+            bd = geom.panel(ctx, "room_" + o.name, (wdt, zt - zb), (o.x, depth[o.name], base + (zb + zt) / 2),
                             (0.0, -1.0, 0.0), mat)
             bd["building_window"] = state
             made["backdrops"].append(bd)

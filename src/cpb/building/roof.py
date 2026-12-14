@@ -201,7 +201,7 @@ def garden_and_junk(ctx, S):
     # string lights from the hut to a pole by the planters
     sl = MB()  # 0 cable, 1 bulb, 2 steel
     pole = (7.35, 4.4)
-    sl.box(pole[0] - 0.03, pole[0] + 0.03, pole[1] - 0.03, pole[1] + 0.03, RZ + 0.45, RZ + 2.4, 2)
+    sl.box(pole[0] - 0.03, pole[0] + 0.03, pole[1] - 0.03, pole[1] + 0.03, RZ, RZ + 2.4, 2)  # on the deck
     for a, b in (((plan.HUT.x1, plan.HUT.y0, RZ + 2.4), (pole[0], pole[1], RZ + 2.35)),
                  ((plan.HUT.x0, plan.HUT.y0, RZ + 2.4), (2.3, 1.0, RZ + 2.3))):
         pts = geom.catenary(a, b, 0.35, 10)

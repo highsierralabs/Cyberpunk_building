@@ -141,6 +141,17 @@ Started 2026-12-13 15:45 (PowerShell clock). Failed repairs to any behaviour: 0.
 | test_ground_frame_and_roof | mast 1 m taller | `('building.mast', 26.40...)` |
 
 Each fault failed only its own test (`.tmp/T01/faults.py`).
+- [x] 2026-12-13 review round 1 (repair executor), items 4 and 5:
+  - item 4: `rooms.backdrop_depths` sets every pair of overlapping room backdrops apart by
+    `plan.BACKDROP_STEP` (0.015 m), the first in plan order in front; `facade.windows` places
+    each backdrop at its depth (one line there: facade.py is where backdrops are placed).
+    25 backdrops, 10 pushed back (y 0.795 or 0.810; overlaps also reach across floors).
+    In the built file no two overlapping backdrops are within 1 cm in depth
+    (`building.room_f2a` y 0.810, `building.room_f2b` 0.780).
+  - item 5: true: the string-light post started at RZ + 0.45 (19.65) over bare deck (a ray
+    down beside it hits `building.roof_slab` at 19.200; the planters start at y 4.9). It now
+    spans 19.20 to 21.60. Looked at `.tmp/R1/after/roof.png` and a crop: the grey post runs
+    from the last bulb down to the deck beside the planters.
 
 ## 9. Surprises and discoveries
 
