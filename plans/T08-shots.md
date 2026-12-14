@@ -129,6 +129,23 @@ repeat was repaired once, and the repair held; the holograms camera's clip start
 - [x] 17:31 `node scripts/check-task.mjs T08`: PASS in 40.4 s.
 - [x] 17:31 The live Blender holds the scene rebuilt from the final scripts with the hero as
       scene camera, frame 1; not saved; preferences untouched.
+- [x] 18:13 Release checks and a unit test tightened after the planted-fault run 2026-12-13
+      (each fault had passed; each now fails on it; an unchanged release with a current
+      `.blend` passes 4 of 4):
+      - `release-file`: the scene camera must be the hero and the file render 3840x2160 at
+        100% (`release_file_check.py` reports size, percentage, samples). Fault: 50%. The
+        scratch `.tmp/T08/rel` `.blend` (built 16:58, before 17:00) now fails: 1920x1080.
+      - `test_render_settings_present`: `resolution_percentage == 100` (same fault).
+      - `release-stills`: a still is too dark below luma mean 0.04 or p99 0.3 at 480x270
+        (fault: café still x0.1, mean 0.016; real stills at least 0.077 and 0.620).
+      - `release-loop`: exactly 288 decoded frames; `release-phone`: exactly 1440 and 60 s
+        within half a frame, the 1 s tolerance dropped (fault: `encode-loop --count 289`,
+        289 and 1445 frames). Counting frames adds about 10 s to the release check.
+- [x] 18:30 (orchestrator, from the stranger's pass) `encode-loop`: both files converted to YUV
+      with the BT.709 matrix and tagged BT.709 (matrix, primaries, transfer; the PNGs' sRGB
+      transfer tag had passed through), a keyframe every 2 s in the loop file too (it had two in
+      288 frames). Re-encoded from the candidate's frames: loop 288 frames, 33.4 MB; phone 1440
+      frames, 45.5 MB, Main 4.1; `release-loop` and `release-phone` PASS.
 
 ### Acceptance evidence (2026-12-13)
 

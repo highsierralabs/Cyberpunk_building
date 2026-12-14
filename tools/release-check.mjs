@@ -5,17 +5,22 @@
 //   release-file   cyberpunk_building.blend opens in a fresh Blender without allowing
 //                  scripts; every image packed with pixels, no external path or library, no
 //                  driver that needs Python; every shot camera the source names is there;
+//                  the scene camera is the hero and the scene renders 3840x2160 at 100%;
 //                  at most 60 MB.
 //   release-stills stills/<shot>.jpg: six to eight, each still the source names present and
-//                  no other, the hero 3840x2160, each at most 12 MB, none black, all
-//                  different (compared at 480x270, the gate's thresholds).
-//   release-loop   cyberpunk_building_loop.mp4 (ffprobe): 10 to 15 s, 1920x1080, 24 fps,
-//                  H.264, yuv420p, no audio, at most 60 MB; and the seam on the rendered
-//                  frames 1, 145 and 289 when they are kept (--frames DIR, else <dir>/frames,
-//                  else renders/release_frames); if none are found it says so.
+//                  no other, the hero 3840x2160, each at most 12 MB, none too dark (luma mean
+//                  and p99 at 480x270 at least STILL_MEAN_MIN and STILL_P99_MIN), all
+//                  different (compared at 480x270, the gate's threshold).
+//   release-loop   cyberpunk_building_loop.mp4 (ffprobe): exactly 288 decoded frames (one
+//                  loop: frame 289 is frame 1 again), 10 to 15 s, 1920x1080, 24 fps, H.264,
+//                  yuv420p, no audio, at most 60 MB; and the seam on the rendered frames 1,
+//                  145 and 289 when they are kept (--frames DIR, else <dir>/frames, else
+//                  renders/release_frames); if none are found it says so. The seam of the
+//                  video itself is held by the frame count (no repeated frame at the wrap).
 //   release-phone  cyberpunk_building_loop_phone.mp4: H.264 Main, level at most 4.1,
-//                  yuv420p, faststart (moov before mdat), 60 s within a second (five loops),
-//                  1920x1080 at 24 fps, no audio, at most 50 MB.
+//                  yuv420p, faststart (moov before mdat), exactly 1440 decoded frames (five
+//                  loops) and 60 s within half a frame, 1920x1080 at 24 fps, no audio, at most
+//                  50 MB.
 // Prints each case. Under the evidence runner (GCG_RUN_ID and GCG_RESULT set) writes the
 // four cases in the gcg-result/1 form. Exits 1 on a fail; outside the runner also on a skip
 // (a case that could not run).
@@ -23,8 +28,8 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { blenderScript, findBlender, parseArgs, run } from '../scripts/lib/blender.mjs';
 import {
-  DIFFERENT_MEAN, NOT_BLACK_MEAN, NOT_BLACK_P99, argPath, fps, haveFfmpeg, isFaststart, lumaStats, meanAbsDiff, pixels,
-  probe, repoPath, runnerResultFile, seamOf, sh, writeResult,
+  DIFFERENT_MEAN, STILL_MEAN_MIN, STILL_P99_MIN, argPath, countFrames, fps, haveFfmpeg, isFaststart, lumaStats,
+  meanAbsDiff, pixels, probe, repoPath, runnerResultFile, seamOf, sh, writeResult,
 } from './lib.mjs';
 
 const resultFile = runnerResultFile();
@@ -39,9 +44,13 @@ const LIMITS = { blend: 60 * MB, still: 12 * MB, loop: 60 * MB, phone: 50 * MB }
 const HERO = [3840, 2160];
 const STILLS = [6, 8];
 const LOOP_S = [10, 15];
+const LOOP_FRAMES = 288;
+const PHONE_LOOPS = 5;
 const PHONE_S = 60;
-const PHONE_TOL_S = 1.0;
 const FPS = 24;
+const PHONE_TOL_S = 0.5 / FPS;
+// planted-fault run 2026-12-13: a loop encoded with 289 frames (frame 1 shown twice at each
+// wrap) passed at 12.04 s, and its phone copy at 60.21 s inside the old 1 s tolerance
 const CMP = [480, 270];
 const ffOk = haveFfmpeg();
 let blender = null;
@@ -85,9 +94,14 @@ if (blender) {
       if (f.python_drivers.length) issues.push(`drivers that need Python: ${f.python_drivers.join(', ')}`);
       if (f.missing_shots.length) issues.push(`shot cameras missing: ${f.missing_shots.join(', ')}`);
       if (size > LIMITS.blend) issues.push(`${(size / MB).toFixed(1)} MB > 60 MB`);
+      // what Render gives in the opened file: the hero, at its size, at 100% (planted-fault run 2026-12-13)
+      const rs = f.render ?? {};
+      const renders = `renders ${rs.x}x${rs.y} at ${rs.percentage}%, ${rs.samples} samples`;
+      if (f.scene_camera_shot !== 'hero') issues.push(`scene camera ${f.scene_camera} is not the hero`);
+      if (rs.x !== HERO[0] || rs.y !== HERO[1] || rs.percentage !== 100) issues.push(`${renders}, not ${HERO.join('x')} at 100%`);
       if (issues.length) report('release-file', 'fail', issues.join('; '));
       else report('release-file', 'pass', `opens without scripts; ${f.images} images packed; cameras ${f.shots.join(', ')}; `
-        + `scene camera ${f.scene_camera}; ${(size / MB).toFixed(1)} MB`);
+        + `scene camera ${f.scene_camera} (hero), ${renders}; ${(size / MB).toFixed(1)} MB`);
     }
   }
 }
@@ -109,6 +123,8 @@ if (blender) {
     if (extra.length) issues.push(`not a shot: ${extra.join(', ')}`);
     const pics = {};
     const sizes = [];
+    let darkest = Infinity;
+    let darkestP99 = Infinity;
     for (const f of jpgs) {
       const p = join(sdir, f);
       const n = f.replace(/\.jpe?g$/i, '');
@@ -120,7 +136,11 @@ if (blender) {
       if (bytes > LIMITS.still) issues.push(`${f} is ${(bytes / MB).toFixed(1)} MB > 12 MB`);
       const px = pixels(p, { w: CMP[0], h: CMP[1] });
       const l = lumaStats(px);
-      if (l.mean < NOT_BLACK_MEAN || l.p99 < NOT_BLACK_P99) issues.push(`${f} is black (mean ${l.mean.toFixed(4)}, p99 ${l.p99.toFixed(3)})`);
+      if (l.mean < STILL_MEAN_MIN || l.p99 < STILL_P99_MIN) {
+        issues.push(`${f} is too dark (luma mean ${l.mean.toFixed(4)}, p99 ${l.p99.toFixed(3)}; at least ${STILL_MEAN_MIN} and ${STILL_P99_MIN})`);
+      }
+      darkest = Math.min(darkest, l.mean);
+      darkestP99 = Math.min(darkestP99, l.p99);
       pics[n] = px;
     }
     const keys = Object.keys(pics);
@@ -133,7 +153,8 @@ if (blender) {
       }
     }
     if (issues.length) report('release-stills', 'fail', issues.join('; '));
-    else report('release-stills', 'pass', `${jpgs.length} stills (${sizes.join(', ')}); none black; least difference ${minDiff.toFixed(3)}`);
+    else report('release-stills', 'pass', `${jpgs.length} stills (${sizes.join(', ')}); none too dark (lowest luma mean `
+      + `${darkest.toFixed(3)}, lowest p99 ${darkestP99.toFixed(3)}; floors ${STILL_MEAN_MIN}, ${STILL_P99_MIN}); least difference ${minDiff.toFixed(3)}`);
   }
 }
 
@@ -163,6 +184,8 @@ function videoFacts(file) {
       if (f.v.pix_fmt !== 'yuv420p') issues.push(`pixel format ${f.v.pix_fmt}, not yuv420p`);
       if (f.audio) issues.push(`${f.audio} audio streams`);
       if (f.size > LIMITS.loop) issues.push(`${(f.size / MB).toFixed(1)} MB > 60 MB`);
+      f.frames = countFrames(file);
+      if (f.frames !== LOOP_FRAMES) issues.push(`${f.frames} decoded frames, not ${LOOP_FRAMES} (one loop)`);
     }
     const tried = [o.frames ? argPath(o.frames) : null, join(dir, 'frames'), repoPath('renders', 'release_frames')].filter(Boolean);
     let seam = null;
@@ -174,7 +197,7 @@ function videoFacts(file) {
     if (seam && !seam.ok) issues.push(`seam: ${seam.note}`);
     if (!seam) quals.push(`seam not measured: frames 1, 145 and 289 not found in ${tried.join(' or ')}; only the video's encoding was read`);
     else if (seam.w !== 1920 || seam.h !== 1080) quals.push(`seam measured on ${seam.w}x${seam.h} frames, not the release's 1080p`);
-    const facts = f?.v ? `${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height}, ${f.v.r_frame_rate} fps, ${f.v.codec_name} ${f.v.pix_fmt}, ${(f.size / MB).toFixed(1)} MB` : '';
+    const facts = f?.v ? `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height}, ${f.v.r_frame_rate} fps, ${f.v.codec_name} ${f.v.pix_fmt}, ${(f.size / MB).toFixed(1)} MB` : '';
     if (issues.length) report('release-loop', 'fail', issues.join('; '));
     else report('release-loop', 'pass', `${facts}${seam ? `; ${seam.note} (${seamDir})` : ''}`, quals);
   }
@@ -195,7 +218,9 @@ function videoFacts(file) {
       if (!(Number(f.v.level) > 0 && Number(f.v.level) <= 41)) issues.push(`level ${f.v.level}, not at most 4.1`);
       if (f.v.pix_fmt !== 'yuv420p') issues.push(`pixel format ${f.v.pix_fmt}, not yuv420p`);
       if (!isFaststart(file)) issues.push('not faststart (moov after mdat)');
-      if (Math.abs(f.duration - PHONE_S) > PHONE_TOL_S) issues.push(`${f.duration.toFixed(2)} s, not ${PHONE_S} s (five loops)`);
+      f.frames = countFrames(file);
+      if (f.frames !== LOOP_FRAMES * PHONE_LOOPS) issues.push(`${f.frames} decoded frames, not ${LOOP_FRAMES * PHONE_LOOPS} (five loops)`);
+      if (Math.abs(f.duration - PHONE_S) > PHONE_TOL_S) issues.push(`${f.duration.toFixed(3)} s, not ${PHONE_S} s within half a frame (five loops)`);
       if (f.v.width !== 1920 || f.v.height !== 1080) issues.push(`${f.v.width}x${f.v.height}, not 1920x1080`);
       if (Math.abs(fps(f.v) - FPS) > 1e-6) issues.push(`${f.v.r_frame_rate} fps, not ${FPS}`);
       if (f.audio) issues.push(`${f.audio} audio streams`);
@@ -203,7 +228,7 @@ function videoFacts(file) {
     }
     if (issues.length) report('release-phone', 'fail', issues.join('; '));
     else report('release-phone', 'pass', `H.264 ${f.v.profile} level ${(Number(f.v.level) / 10).toFixed(1)}, ${f.v.pix_fmt}, faststart, `
-      + `${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height} ${f.v.r_frame_rate} fps, no audio, ${(f.size / MB).toFixed(1)} MB`);
+      + `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height} ${f.v.r_frame_rate} fps, no audio, ${(f.size / MB).toFixed(1)} MB`);
   }
 }
 

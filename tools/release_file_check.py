@@ -5,7 +5,8 @@
 Opened without allowing scripts. Prints one line `[release-file] {json}` with: whether
 Blender blocked a script, images (count, not packed, without pixels), external paths,
 linked libraries, drivers that need Python, the shot cameras found and the ones the source
-(`cpb.shots`) names that are missing, and the scene camera.
+(`cpb.shots`) names that are missing, the scene camera (and its cpb_shot), and the scene's
+render size, percentage and samples (what pressing Render in the opened file gives).
 """
 import json
 import os
@@ -44,7 +45,12 @@ def main():
     expected = shots.shot_names() + [shots.LOOP.name]
     res["shots"] = sorted(cams)
     res["missing_shots"] = [n for n in expected if n not in cams]
-    res["scene_camera"] = bpy.context.scene.camera.name if bpy.context.scene.camera else None
+    sc = bpy.context.scene
+    res["scene_camera"] = sc.camera.name if sc.camera else None
+    res["scene_camera_shot"] = sc.camera.get("cpb_shot") if sc.camera else None
+    r = sc.render
+    res["render"] = {"x": r.resolution_x, "y": r.resolution_y, "percentage": r.resolution_percentage,
+                     "samples": int(sc.cycles.samples) if hasattr(sc, "cycles") else None}
     print("[release-file] " + json.dumps(res))
 
 

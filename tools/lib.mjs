@@ -16,6 +16,11 @@ export const MID_MIN = 10 * SEAM_MAX;
 export const NOT_BLACK_MEAN = 0.004;
 export const NOT_BLACK_P99 = 0.05;
 export const DIFFERENT_MEAN = 0.01;
+/** A release still is too dark below these (Rec. 709 luma at 480x270, 0-1 scale). The real
+ *  stills' lowest are about twice these (the roof: mean 0.079, p99 0.620 at 4K); a still ten
+ *  times darker than the café's passed the black floor above (planted-fault run 2026-12-13). */
+export const STILL_MEAN_MIN = 0.04;
+export const STILL_P99_MIN = 0.3;
 
 /** A path given on the command line: absolute, or relative to the current directory. */
 export function argPath(p) {
@@ -43,6 +48,16 @@ export function probe(file) {
   const r = sh('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', file]);
   if (r.code !== 0) return null;
   try { return JSON.parse(r.out.toString()); } catch { return null; }
+}
+
+/** The number of frames ffprobe decodes from a video's first video stream (-count_frames),
+ *  or null when it cannot be read. */
+export function countFrames(file) {
+  const r = sh('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
+    'stream=nb_read_frames', '-of', 'csv=p=0', file]);
+  if (r.code !== 0) return null;
+  const n = Number.parseInt(r.out.toString().trim(), 10);
+  return Number.isFinite(n) ? n : null;
 }
 
 /** A picture (PNG, JPEG, or a frame of a video) as RGB bytes, scaled to w x h when given;

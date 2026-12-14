@@ -48,6 +48,8 @@ def test_render_settings_present():
     assert list(loop["cpb_res"]) == [1920, 1080]
     sc = bpy.context.scene
     assert (sc.render.resolution_x, sc.render.resolution_y) == (3840, 2160), "the file renders the hero as delivered"
+    # planted-fault run 2026-12-13: a 50% preview setting left in passed every case
+    assert sc.render.resolution_percentage == 100, ("the file renders at %d%%" % sc.render.resolution_percentage)
     assert sc.cycles.samples == int(hero["cpb_samples"])
     for o in ctx.objects():
         w, h = (int(v) for v in o["cpb_res"])
