@@ -72,12 +72,13 @@ if (b.outcome === 'pass') {
   const n = (o) => cases.filter((c) => c.outcome === o).length;
   if (!cases.length) Object.assign(sm, { outcome: 'fail', note: 'no result: ' + (sc.error || 'the checks did not run') });
   else Object.assign(sm, { outcome: n('fail') ? 'fail' : 'pass', note: `${cases.length} cases: ${n('pass')} pass, ${n('fail')} fail, ${n('skip')} skip; device ${device}` });
-  printMember(sm);
+  members.push(sm); printMember(sm);
   for (const c of cases) {
     printCase(c);
     for (const q of c.qualifications ?? []) quals.push(`${c.id}: ${q}`);
   }
 } else {
+  members.push({ id: 'scene-checks', ms: 0, qualifications: [], outcome: 'fail', note: 'not run: no build' });
   console.log('[gate] scene-checks     not run: no build');
 }
 
@@ -85,7 +86,6 @@ const secsTotal = (Date.now() - t0) / 1000;
 if (secsTotal > GATE_BUDGET_S) quals.push(`gate: ${secsTotal.toFixed(0)} s, over its ${GATE_BUDGET_S} s budget`);
 const failed = members.filter((x) => x.outcome === 'fail').map((x) => x.id)
   .concat(cases.filter((c) => c.outcome === 'fail').map((c) => c.id));
-if (b.outcome !== 'pass') failed.push('scene-checks');
 const pass = failed.length === 0;
 console.log(`${pass ? 'GATE PASS' : 'GATE FAIL'} in ${secsTotal.toFixed(1)} s (budget ${GATE_BUDGET_S} s)${pass ? '' : ': ' + failed.join(', ')}`);
 if (quals.length) {
