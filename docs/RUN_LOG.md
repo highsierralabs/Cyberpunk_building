@@ -124,11 +124,14 @@ approval; no second question was asked.
 - 21:25, release-check PASS 4 of 4 under the runner (receipt 20261214T052542858Z-release-check-2793c0)
 - 21:27, R9: the released file opened in the live Blender through the MCP (901 objects, 505 packed images, eight cameras, no text blocks) and rendered through all eight cameras at 960x540 and 16 samples (7.7 to 13.4 s each, GPU); each matches its headless still. Pictures `r9/2026-12-13_2127_release_<shot>_live.png` in the review folder. The file reopened afterwards, so the live Blender holds the released file with no unsaved change; 412 active minutes
 - 21:28, T10 resumed with the release figures; 21:41 reported done (M2 to M4): README, `docs/BUILD.md` with the Node-free path proven at small size (the loop MP4 re-encoded byte for byte; the phone copy is not byte-reproducible, a new known limit), README pictures at 1920 px and a 4.4 MB animated WebP. Checked: README and BUILD.md read (one line corrected by the orchestrator: R9's release renders went through the render operator, not `look`), picture sizes and the WebP's 144 frames read back, `plans-check --unowned` OK. Committed 22fde7b; 21:41 gate PASS 21 of 21 under the runner in 64.9 s (receipt 20261214T054129034Z-gate-078b3a); 426 active minutes
+- 21:43, ea94f94 pushed (the gate green at 22fde7b, the commit after it the run log only); the phone copy handed over for R10 (`record r10-phone-report`, sha256 4b0aebdc...): the operator asked to play `docs/release/cyberpunk_building_loop_phone.mp4` from the private repository on their Android phone
+- 22:34, R10 reported by the operator, their answer word for word: "Plays well" (the option offered read: "Starts promptly, plays smoothly, the loop passes with no visible jump, colours look right."); 427 active minutes
 
 **Waits on the operator.**
 
 - Asked 14:02, answered 14:21: the opening questions. Idle 14:02 to 14:21 (nothing of the run was working): 19 minutes.
 - Asked 14:36, answered 14:54: the design approval. Idle 14:36 to 14:54: 18 minutes.
+- Asked 21:43, answered 22:34: the phone report (R10). Idle 21:43 to 22:34: 51 minutes.
 
 ## Design changes
 
@@ -183,4 +186,105 @@ Things that went wrong with the run itself, not with the build. Added when they 
 
 ## Closeout
 
-To be written at the end of the run.
+| | |
+|---|---|
+| How the run ended | Complete. Every requirement met and verified, R1 to R10; no design change |
+| Closeout written | 2026-12-13 22:37, from the clock |
+| Active time | 428 minutes at 22:35, against no ceiling (full mode); 88 minutes of waits on the operator taken out (19 opening questions, 18 design approval, 51 phone report) |
+| Review | 2 rounds of the count's 2 (one round plus one confirmation); the reserve repair and confirmation not used. Round 1: 22 findings, 20 confirmed, 16 fixed, 1 dismissed, 5 limits; by where they lay, 7 in the scene, 8 in the tools and the drawing kit, 6 in the checks, 1 in AGENTS.md. Round 2 (the confirmation): 11 fixed, 6 partly, 5 not fixed (by decision), 4 regressions of the repairs, none a blocker; partly and regressions became limits except one documentation slip, fixed. Before the rounds: the stranger's pass (testing) and 12 planted faults, 9 gaps of which 8 were closed |
+| Release tag | `cyberpunk-building-v1.0.0` |
+| Gate | `node scripts/gate.mjs` over the release candidate 22fde7b, product and release files in place: PASS 21 of 21 in 64.9 s under the runner (receipt 20261214T054129034Z-gate-078b3a). It runs again over the closeout commit before the tag |
+| Release checks | `node tools/release-check.mjs docs/release` over the release files committed in 22fde7b: PASS 4 of 4 (receipt 20261214T052542858Z-release-check-2793c0). Runs again before the tag |
+| Evidence assessment | `20261214T063427646Z-release-76eedf`, decision `ready` (eligible). Observe mode: it authorized nothing |
+| Usage at finish | `cost.total_cost_usd` $175.45 and 7-day 29%, read at 22:35 from `~/.claude/usage-log/latest-<this session>.json` (at 14:01: $1.27 and 22%). Partial: whether the session's figure counts its subagents has not been established |
+| Build cost | At 22:35: 8 h 36 min elapsed, 428 active minutes; 1,893 API responses; 2,384,602 output tokens; $175.45 metered (an estimate on a subscription). The tables are in `docs/BUILD.md`, "Build cost" |
+| Tools installed on the machine | The Blender MCP add-on updated to protocol 19 with `uvx mcp-for-blender install-addon` (14:2x; the old file kept in the session scratchpad). Nothing else |
+
+**Design drift** (`git diff cyberpunk-building-design-1 -- architecture.md`): one line. The
+R4 row of §6 now names a texture softened between drawing and packing as resting on
+inspection, after a planted blur passed both R4 cases (18:13). No DC: the agreed list did not
+change. Starting values that moved, all recorded in the plans rather than in
+`architecture.md`: the street's far side at y -13 (T00-D1); the hero, holograms and loop
+cameras behind the opposite wall with clip start (T08); the hero lens 14 mm and the stairway
+17 mm (repair batch 1).
+
+**Verified, and how.** The evidence assessment (observe mode; it covers only the
+requirements it lists, R1 to R8 and R10):
+
+| Obligation | Requirement | Needed | Outcome | Evidence | Receipt | Notes |
+|---|---|---|---|---|---|---|
+| gate-green | - | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r1-opens-renders | R1 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r2-building | R2 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r3-neon-night | R3 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r4-pixel-lowpoly | R4 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r5-street-people | R5 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r7-loop-seam | R7 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r8-rebuildable | R8 | yes | pass | current | 20261214T054129034Z-gate-078b3a | N1; H1 |
+| r1-release-file | R1 | yes | pass | current | 20261214T052542858Z-release-check-2793c0 | N2 |
+| r6-stills | R6 | yes | pass | current | 20261214T052542858Z-release-check-2793c0 | N2 |
+| r7-loop | R7 | yes | pass | current | 20261214T052542858Z-release-check-2793c0 | N2 |
+| r10-phone-file | R10 | yes | pass | current | 20261214T052542858Z-release-check-2793c0 | N2 |
+| r10-phone-report | R10 | yes | pass | current | 20261214T054334342Z-r10-phone-report-92da9d | reported by a person; the runner cannot know the test was done |
+
+- N1 (the gate's 8 rows): all 21 required cases passed.
+- N2 (the release check's 4 rows): all 4 required cases passed.
+- H1, earlier receipts of the gate: inconclusive (20261214T013347139Z-gate-9a4785, the gate's
+  missing `scene-checks` member, fixed in 9f44306), then pass (d166af, f5b0f5, 81a5f2, a88a7d).
+- Kept in `docs/verification/cyberpunk-building-v1.0.0/`: the three receipts and the
+  assessment.
+
+Beyond the assessment:
+
+- **R9** (made with the Blender MCP; no obligation, by design): the scene rebuilt and looked
+  at in the live Blender at 16:32 and 17:40; T08 framed every camera there and T09 polished
+  there; at the release (21:27) the released file opened there and rendered through all
+  eight cameras, each matching its headless still. Pictures in the review folder (`r9/`).
+- **Looking:** every module's harness pictures as each came in; all seven stills after T08,
+  after the polish and at the release (4K, viewed at 1600 px); the hero and stairway after
+  the repairs; a six-frame sheet of the release loop; the wrap measured (21:24 line).
+- **R8 without Node:** T10 ran BUILD.md's Blender-and-ffmpeg steps at small size and the two
+  ffmpeg commands on the release frames; the loop MP4 came out byte for byte the release's.
+- **Planted faults:** 12 output paths, 11 now caught (`docs/verification/planted-faults.md`).
+
+**Not verified, and why.**
+
+- A texture softened before packing passes every check (planted fault 12): it rests on
+  looking, and the release stills were looked at.
+- The phone copy on any phone but the operator's Android phone; no iPhone exists here.
+- Another machine, GPU, CPU-only render time, or Blender other than 5.2.2 LTS: one machine.
+- Rendering from Blender's window by its Render menu: R9 rendered through Blender's render operator
+  called from Python, not through the menu.
+- The seam inside the encoded video by a check: `release-loop` measures the PNG frames; the
+  MP4's wrap was measured by hand once.
+- How GitHub renders the README (the grid captions, the animated WebP): not opened on GitHub.
+
+**Unfinished or uncertain.**
+
+- The phone copy is not byte-reproducible (four encodes, four sizes, all passing the same
+  checks); the cause is not established (threading suspected). Settled by an encode with
+  `-threads 1` compared twice.
+- Polish items not reached (T09's plan): the billboard behind the parapet (a layout
+  change), the alley mirror, HEIWA-SO's right half behind the stair person in the hero, and
+  ten smaller items.
+- `dark-with-accents` passes with a thin margin (0.099 against 0.12): more light on the hero
+  could fail it.
+
+**Waiting on the operator.**
+
+- Going public, and a licence: neither chosen; the repository is private and has no licence
+  file.
+- A row for the workspace's `CLAUDE.md` (proposed in the closing report; not written by the
+  run).
+
+**For the pilot.** Two review rounds ran, as the count asked: round 1 on the integrated,
+polished build; round 2 as its confirmation. Of round 1's findings, 7 lay in the scene, 8 in
+the tools and the drawing kit, 6 in the checks and 1 in AGENTS.md; round 2 found 4
+regressions of the repairs, all edge cases the product does not meet. After the rounds
+stopped, T10 found that the phone encode is not byte-reproducible (a limit, not a defect of
+the release), and the orchestrator corrected one line of BUILD.md (how R9 rendered at the
+release). What the harness cost: one run inconclusive at 17:33 because the gate left a member
+out of its result file (fixed in T00's gate, 9f44306); the gate receipt went stale twice
+because a plan file changed (`plans/**` is in the code input set), each time before a commit
+that needed a gate run anyway, so no check ran only for the runner. Check durations from the
+receipts: gate 64.9 s (release candidate), release check about 25 s.

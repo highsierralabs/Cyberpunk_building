@@ -1,0 +1,122 @@
+{
+  "schema": "gcg-receipt/1",
+  "runner": "gcg-evidence 0.4.0",
+  "id": "20261214T052542858Z-release-check-2793c0",
+  "kind": "check",
+  "check": "release-check",
+  "adapter": "result",
+  "definition_digest": "69a48c6b212a05032ff1c6b38c952cc9204329be331f2fea30b5b20a6e4a6944",
+  "policy_digest": "01720d2ac4aec6d9d9242d4b529cda63173c71803375f9f34b0c7840d125e1b1",
+  "contract_digest": "2871127332cde5bba9afbf6b51bc59add5c24bd856bcc81309c3fd350a068230",
+  "command": [
+    "node",
+    "tools/release-check.mjs",
+    "docs/release"
+  ],
+  "cwd": ".",
+  "termination": {
+    "exit": 0,
+    "signal": null,
+    "timed_out": false,
+    "spawn_error": null
+  },
+  "cases": [
+    {
+      "id": "release-file",
+      "outcome": "pass",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "release-stills",
+      "outcome": "pass",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "release-loop",
+      "outcome": "pass",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "release-phone",
+      "outcome": "pass",
+      "qualifications": [],
+      "attempts": []
+    }
+  ],
+  "started": "2026-12-14T05:25:42.858Z",
+  "finished": "2026-12-14T05:26:05.768Z",
+  "duration_ms": 22910,
+  "subject": "artifact",
+  "artifact": {
+    "path": "docs/release/cyberpunk_building.blend",
+    "before": {
+      "sha256": "8e0c4574a815bff2f2f61a0a169da2978d8af17a6dc0775e384556cf32871dff",
+      "bytes": 32602881
+    },
+    "after": {
+      "sha256": "8e0c4574a815bff2f2f61a0a169da2978d8af17a6dc0775e384556cf32871dff",
+      "bytes": 32602881
+    }
+  },
+  "inputs": {
+    "release": {
+      "before": {
+        "digest": "9acdf8138b1aadf9444354cea16c09794d746a031499e7a7879e64e72f8fb2f1",
+        "files": 55
+      },
+      "after": {
+        "digest": "9acdf8138b1aadf9444354cea16c09794d746a031499e7a7879e64e72f8fb2f1",
+        "files": 55
+      }
+    }
+  },
+  "inputs_stable": true,
+  "environment": {
+    "requested": {
+      "device": "CUDA"
+    },
+    "observed": {
+      "blender": "5.2.2",
+      "ffmpeg": "9.0.2",
+      "platform": "win32",
+      "node": "v24.14.1",
+      "mode": "release"
+    },
+    "runner": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v24.14.1"
+    }
+  },
+  "git": {
+    "commit": "acc333817e83c041a97dd24684df64c580ab0594",
+    "dirty": true
+  },
+  "outcome": "pass",
+  "reasons": [
+    "all 4 required cases passed"
+  ],
+  "qualifications": [],
+  "output": {
+    "stdout.log": {
+      "sha256": "a517a44101d5c6664cc413136f6ba3d0f4299a208f5082e6ee53fe58d68d27e7",
+      "bytes": 1105
+    },
+    "stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "result.json": {
+      "sha256": "4595436d5d13d2e4a845ef5c062c4a986b0dfdc577e6e9b5d325749638fb27cf",
+      "bytes": 397
+    },
+    "inputs.json": {
+      "sha256": "7442c2c729b26fdaafe08327d0a56db9e57f94c3476374863b07170ca1afd82c",
+      "bytes": 11316
+    }
+  },
+  "scrubbed": 0
+}

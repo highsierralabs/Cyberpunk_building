@@ -1,0 +1,56 @@
+{
+  "schema": "gcg-receipt/1",
+  "runner": "gcg-evidence 0.4.0",
+  "id": "20261214T054334342Z-r10-phone-report-92da9d",
+  "kind": "observation",
+  "obligation": "r10-phone-report",
+  "contract_digest": "2871127332cde5bba9afbf6b51bc59add5c24bd856bcc81309c3fd350a068230",
+  "started": "2026-12-14T05:43:34.342Z",
+  "finished": "2026-12-14T06:34:24.145Z",
+  "subject": "artifact",
+  "artifact": {
+    "path": "docs/release/cyberpunk_building_loop_phone.mp4",
+    "before": {
+      "sha256": "4b0aebdcc75919dc0f87755ab6eb9c2f9129b3780e3f8e585eba4ea60626c6b8",
+      "bytes": 45360245
+    },
+    "after": {
+      "sha256": "4b0aebdcc75919dc0f87755ab6eb9c2f9129b3780e3f8e585eba4ea60626c6b8",
+      "bytes": 45360245
+    }
+  },
+  "environment": {
+    "requested": {},
+    "observed": {},
+    "reported": {
+      "device": "operator's Android phone"
+    },
+    "runner": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v24.14.1"
+    }
+  },
+  "git": {
+    "commit": "ea94f94339f8136a1b34eea896a8005f18cef5ac",
+    "dirty": true
+  },
+  "outcome": "pass",
+  "reasons": [
+    "reported by a person; the runner cannot know the test was done"
+  ],
+  "qualifications": [],
+  "observation": {
+    "by": "the operator",
+    "source": "docs/RUN_LOG.md, Clock, 22:34",
+    "handed_over": "2026-12-14T05:43:34.342Z",
+    "reported": "2026-12-14T06:34:24.145Z"
+  },
+  "output": {
+    "handover.json": {
+      "sha256": "369bf08c499038c24e773af7f66f6ec99499f6e8dd7d233964a6a69d8090bb51",
+      "bytes": 472
+    }
+  },
+  "scrubbed": 0
+}
