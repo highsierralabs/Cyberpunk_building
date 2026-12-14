@@ -84,6 +84,22 @@ the still named).
   black, so the building as a form barely reads behind its signs; the café's warm interior
   and the stair are dim at hero distance; the bottom 15% of the frame (wet street) is near
   black. Signs and holograms dominate.
+- P-15 (orchestrator, T08 stills `cafe` and `holograms`) Confirms P-10: the NEKO NOIR sign's
+  bottom row is hidden by the awning's front lip from below; it reads "NFKO NOTR". Raise the
+  sign or lower the lip, and look from the cafe, holograms and hero cameras.
+- P-16 (T08 report) The billboard (z 21 to 24.2) is behind the parapet (z 20.1): the hero
+  shows only its upper half. Raising it about 1 m would show it whole.
+- P-17 (T08 report, `street` still) Rain splash sprites read as "V" marks; an orange smear
+  of café light on the near road; puddle reflections faint.
+- P-18 (T08 report, `roof` still) The roof deck is black; the plume faint (with P-09).
+- P-19 (orchestrator, `hero` and `alley` stills) The red octagonal sign at the left kerb is
+  an empty ring with no face; the alley's steam at left is a large hard-edged dithered sheet.
+- P-20 (T08 report) In the `stairway` still the stair person covers the end of HEIWA-SO; in
+  the `cafe` still customer 1 is only a dark shape beside a lit laptop.
+- P-21 (T08 report) The saved file renders on the CPU (no device set). Decide whether the
+  build sets `scene.cycles.device = 'GPU'` and what Blender does with it when no GPU is set up
+  in preferences; say it in docs/BUILD.md either way.
+- Note for every change: `cafe-window-warm` passes with a thin margin (1.37 against 1.30).
 - P-11 (orchestrator, `.tmp/T07/z_hero_f145.png`) The lower third of the hero (street level:
   café, entrance, props) is dark and small compared with the signs above; the café's warm
   interior barely reads at hero distance. The hero's composition is T08's first job.
