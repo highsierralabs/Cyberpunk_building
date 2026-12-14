@@ -47,7 +47,7 @@ the 289 loop frames 4,786.5 s, 16.56 s a frame; the loop encoded in 10.9 s and t
 in 29.4 s. Its seam on the rendered frames: frame 289 against frame 1, 0.000025; frame 145
 against frame 1, 0.1025 (at 1920x1080). The released files in `docs/release/` were made this
 way by the orchestrating agent after the last product change and the gate that passed on it,
-and are tracked in this private repository; nothing is published anywhere else.
+and are tracked in this repository; nothing is published anywhere else.
 
 ### With Blender and ffmpeg alone
 

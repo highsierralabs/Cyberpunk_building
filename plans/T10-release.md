@@ -5,7 +5,7 @@ status: done
 depends_on: [T09]
 owns: [plans/T10-release.md, README.md, docs/BUILD.md, docs/screenshots/**, docs/release/**]
 reads: [architecture.md, AGENTS.md, tools/**, docs/RUN_LOG.md]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # T10: Release
@@ -164,6 +164,11 @@ Executor started 2026-12-13 19:41 (local), while the orchestrator renders M1 int
       from `hostname`) and tailnet names: none. Non-ASCII in the docs: only "é" and "§".
       No Blender, ffmpeg or Node process of this task left (the live Blender and the MCP
       servers are not this task's).
+- [x] 2026-12-14 Revised for T12 (going public, MIT, the operator's direction): README's
+      License section names the MIT License and links `LICENSE`; BUILD.md's "tracked in this
+      private repository" now reads "tracked in this repository". Neither mentions the
+      showcase film (the operator: "Leave it out of the README and build.md"). Nothing else
+      in either file changed; the release files are untouched.
 
 ## 9. Surprises and discoveries
 

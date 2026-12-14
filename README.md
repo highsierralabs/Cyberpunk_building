@@ -134,4 +134,4 @@ The breakdown by agent and by stage, and how to read these figures, is in
 
 ## License
 
-No licence has been chosen for this repository yet.
+Released under the [MIT License](LICENSE).
