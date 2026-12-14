@@ -231,6 +231,18 @@ by the orchestrator.
 - Hero still, 3840x2160 at 256 samples: 159.9 s; loop frames at 1080p: 16 to 17 s at 64
   samples, 28 to 29 s at 128, and 128 looked the same as 64 on a 1:1 crop `[O: T08]`.
 
+### Observed in polish (T09)
+
+- A broad fill light lights the rain far more than the walls (the rain turned into a blue
+  curtain). Cycles light linking to the module's own collection lights only that module and
+  passes `rebuild-from-source`; an exclusion collection would fail it `[O: T09]`.
+- An area light the fog can see draws a lit box in the haze: set `visible_volume_scatter =
+  False` on fills `[O: T09]`.
+- `dark-with-accents` now passes with a thin margin (median luminance 0.110 against 0.12, after
+  polish lit the facade): more light on the hero can fail it. `cafe-window-warm` has room
+  again (1.60 against 1.30) `[O: T09, gate 19:06]`.
+- `CollectionObject` has no `.object` attribute `[O: T09]`.
+
 ### Animation and the loop
 
 - Every animation is periodic over `core.anim.LOOP_FRAMES` (288 frames at 24 fps), so that
