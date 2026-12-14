@@ -47,14 +47,17 @@ node scripts/gcg-evidence.mjs status     # the evidence harness (orchestrator on
 `--atmos` adds the `atmos` module and drops the stage's own brighter light (the stage is lit
 brighter than the night so a module alone is readable).
 
-Built by T08 `[O: T08, rerun by the orchestrator]`:
+Built by T08 (arguments as each tool's usage line gives them; corrected 2026-12-13 after review round 1, item 5) `[O]`:
 
 ```
-node tools/render-stills.mjs <blend> <outdir> [--only hero] [--res WxH] [--samples N]   # stills as JPEG
-node tools/render-loop.mjs <blend> <framesdir> [--samples N]   # 289 PNG frames at 1080p; resumes
-node tools/encode-loop.mjs <framesdir> <out.mp4> [--phone <phone.mp4>]   # H.264 loop and the phone copy
-node tools/loop-seam.mjs <frame1> <frame289> [<frame145>]   # seam measure on two or three PNGs
-node tools/release-build.mjs <dir> [--still-samples N] [--loop-samples N]   # .blend, stills, frames, loop, phone copy
+node tools/render-stills.mjs [--blend FILE] [--shot hero,cafe] [--res WxH] [--samples N] [--out DIR] [--format jpg|png]
+                                          # stills (default: every still at its own settings, build/cyberpunk_building.blend -> renders/stills)
+node tools/render-loop.mjs [--blend FILE] [--frames a-b] [--res WxH] [--samples N] [--out DIR]
+                                          # loop frames as PNG (default 1-288 -> renders/loop; ask 1-289 for the seam frame)
+node tools/encode-loop.mjs [--frames DIR] [--out FILE|none] [--phone FILE|none]   # the loop MP4 and the phone copy
+node tools/loop-seam.mjs [DIR]           # seam on DIR/frame_0001, 0145 and 0289.png (default renders/loop)
+node tools/release-build.mjs <dir> [--frames-dir DIR] [--still-res WxH] [--still-samples N] [--loop-res WxH] [--loop-samples N] [--resume]
+                                          # .blend, stills, frames, loop and phone copy into <dir>
 node tools/release-check.mjs <dir>        # release-file, release-stills, release-loop, release-phone
 ```
 
@@ -242,6 +245,9 @@ by the orchestrator.
   polish lit the facade): more light on the hero can fail it. `cafe-window-warm` has room
   again (1.60 against 1.30) `[O: T09, gate 19:06]`.
 - `CollectionObject` has no `.object` attribute `[O: T09]`.
+- A file saved with `scene.cycles.device = 'GPU'` opened in a Blender whose preferences have no
+  compute device (`--factory-startup`: `compute_device_type` NONE) renders, on the CPU; no error
+  `[O: orchestrator, 2026-12-13 19:12]`.
 
 ### Animation and the loop
 
