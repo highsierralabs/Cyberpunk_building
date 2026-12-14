@@ -11,7 +11,8 @@ exactly periodic over the loop (`gn.loop_time`).
   open and vanish, each on its own period (a divisor of the loop) and phase.
 - `atmos.drips` (tagged `cpb_instancer`): drops that swell under the café awning's front
   edge (`core.layout.AWNING_EDGE`), fall under gravity and stretch, and splash on the
-  sidewalk below (their splashes are in `atmos.drip_splashes`), timed to land.
+  sidewalk below (their splashes are in `atmos.drip_splashes`), timed to land: on its last
+  falling frame a drop's tip is on the sidewalk (`drip_fall`).
 """
 import math
 
@@ -27,6 +28,10 @@ RAIN_EMISSION = 0.035
 RAIN_ALPHA = 0.45
 SPLASH_EMISSION = 0.2
 DRIP_EMISSION = 0.3
+DRIP_LEN, DRIP_W = 0.055, 0.016
+"""A hanging drop's length and width (m)."""
+DRIP_STRETCH = 7.0
+"""A falling drop is (1 + DRIP_STRETCH * t) times its length after t seconds of fall."""
 
 
 # ----------------------------------------------------------------------------- materials
@@ -182,8 +187,10 @@ def _crowns(rng, centres, size):
 
 def _pulse_graph(ctx, name, kind):
     """Splashes ('splash': grow fast, fade, vanish) and drips ('drip': hang and swell, then
-    fall under gravity, stretching). Reads point attributes atmos_c (centre), atmos_ph
-    (phase, frames), atmos_per (period, frames), and for drips atmos_tf (fall frames)."""
+    fall, stretching). Reads point attributes atmos_c (centre), atmos_ph (phase, frames),
+    atmos_per (period, frames), and for drips atmos_tf (fall frames: the drop lets go at
+    per - tf and is last seen falling tf - 1 frames later) and atmos_g (its acceleration,
+    m/s^2, from `drip_fall`)."""
     g = gn.Graph(ctx.name(name))
     geo, out = g.io()
     c = g.attr("atmos_c", "FLOAT_VECTOR")
@@ -201,9 +208,9 @@ def _pulse_graph(ctx, name, kind):
         start = g.math("SUBTRACT", per, tf)                 # frame it lets go
         fall = g.math("MAXIMUM", g.math("SUBTRACT", tau, start), 0.0)
         ts = g.math("DIVIDE", fall, float(anim.FPS))         # seconds falling
-        dz = g.math("MULTIPLY", g.math("MULTIPLY", ts, ts), -0.5 * params.G)
+        dz = g.math("MULTIPLY", g.math("MULTIPLY", ts, ts), g.math("MULTIPLY", g.attr("atmos_g"), -0.5))
         swell = g.map_range(tau, 0.0, start, 0.35, 1.0)      # hangs and grows
-        stretch = g.math("MULTIPLY_ADD", ts, 7.0, 1.0)       # longer as it speeds up
+        stretch = g.math("MULTIPLY_ADD", ts, DRIP_STRETCH, 1.0)   # longer as it speeds up
         rx, ry, rz = g.sep(rel)
         loc = g.xyz(g.math("MULTIPLY", rx, swell), g.math("MULTIPLY", ry, swell),
                     g.math("MULTIPLY", g.math("MULTIPLY", rz, swell), stretch))
@@ -259,15 +266,31 @@ def drip_points(rng):
     return np.array(xs), y - 0.012, z - 0.03
 
 
+def drip_fall(top_z, ground_z=layout.SIDEWALK_Z, length=DRIP_LEN):
+    """(tf, acc) for a drop hanging from top_z: it falls on tf - 1 frames (the whole frames
+    nearest its fall time under params.G), and acc (m/s^2, within a few per cent of G) puts
+    its stretched tip exactly on ground_z on the last of them, so it reaches the sidewalk
+    the frame before its splash starts."""
+    half = length / 2
+    cz = top_z - half
+    # tip after t seconds: cz - half * (1 + DRIP_STRETCH * t) - G t^2 / 2 = ground_z
+    a, b, c = 0.5 * params.G, half * DRIP_STRETCH, half - (cz - ground_z)
+    t_g = (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+    n = max(1, int(round(t_g * anim.FPS)))
+    ts = n / float(anim.FPS)
+    acc = 2.0 * (cz - half * (1.0 + DRIP_STRETCH * ts) - ground_z) / (ts * ts)
+    return n + 1, acc
+
+
 def build_drips(ctx):
     rng = np.random.default_rng(ctx.child_rng("drips").randrange(1 << 30))
     xs, y, z = drip_points(rng)
     n = len(xs)
-    h = z - layout.SIDEWALK_Z
-    tf = np.full(n, math.floor(math.sqrt(2 * h / params.G) * anim.FPS))
+    nf, acc = drip_fall(z)
+    tf = np.full(n, nf)
     per, ph = _periods(rng, n, params.DRIP_PERIODS)
     # a drop: a thin diamond (two triangles in one quad), hanging under its point
-    L, W = 0.055, 0.016
+    L, W = DRIP_LEN, DRIP_W
     c = np.stack([xs, np.full(n, y), np.full(n, z - L / 2)], axis=1)
     v = np.empty((n, 4, 3))
     v[:, 0] = c + [0, 0, L / 2]
@@ -277,7 +300,7 @@ def build_drips(ctx):
     faces = np.arange(4 * n).reshape(n, 4)
     mat = water_material(ctx.name("drip"), emission=DRIP_EMISSION, alpha=0.85, fade_attr="atmos_fade")
     attrs = {"atmos_c": np.repeat(c, 4, axis=0), "atmos_ph": np.repeat(ph, 4), "atmos_per": np.repeat(per, 4),
-             "atmos_tf": np.repeat(tf, 4)}
+             "atmos_tf": np.repeat(tf, 4), "atmos_g": np.full(4 * n, acc)}
     o = params.scatter_mesh(ctx, "drips", v.reshape(-1, 3), faces, attrs, mat)
     gn.modifier(o, _pulse_graph(ctx, "drip_fall", "drip"), "drip_fall")
     o.visible_shadow = False

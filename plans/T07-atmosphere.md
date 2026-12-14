@@ -154,6 +154,12 @@ wrong twice in different ways; see Surprises; no behaviour needed a second repai
   yellow and cyan bars, no grey veil).
 - `check.png` (check-task preview): lit by the harness stage's bright key (no `--atmos` flag
   there), so the rain reads as a bright blue blizzard; the night itself is darker.
+- [x] 2026-12-13 review round 1 (repair executor), item 8: `rain.drip_fall` gives each drop
+  19 fall frames (18 of them falling, the nearest whole frames to its fall under G) and an
+  acceleration of 10.21 m/s^2 (1.04 G, per point in `atmos_g`) so its stretched tip is on the
+  sidewalk on its last falling frame, the frame before its splash starts; before, it stopped
+  0.42 m up. Built file: every drop's lowest tip over frames 1-288 is 0.0000 m (20 drops).
+  Periods and phases unchanged; the atmos tests (periodic over 288 frames, moving) pass.
 
 ## 9. Surprises and discoveries
 
