@@ -156,6 +156,10 @@ exactly the one test named; run again on the final code with the same result):
 | names_prefixed_and_in_collection | billboard image named `board_tex` | caught: board_tex |
 | no_real_brand_names | the drink named PEPSI | caught: 'PEPSI' shows PEPSI |
 | sheets_fit_the_loop | dancer frames drawn in pairs | caught: dancer: two frames alike |
+- [x] 2026-12-13 review round 1 (repair executor), item 6: `parts.cone_material` is made
+  once per colour, strength and opacity (all three in its name). Built file: five cones, four
+  materials; the can and ramen cones now strength 1.2 (they had the koi's 1.4), the dancer's
+  opacity 0.10 (it had the face's 0.08).
 
 ## 9. Surprises and discoveries
 

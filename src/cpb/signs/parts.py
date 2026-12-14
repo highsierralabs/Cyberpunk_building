@@ -114,8 +114,10 @@ def cone_texture(ctx):
 
 def cone_material(ctx, color, strength=1.6, opacity=0.14):
     """A faint emissive sheet of rays that fades along its V (0 at the projector, 1 at the
-    image): the light-cone hint from a projector to its hologram. Pixel-stepped (Closest)."""
-    name = ctx.name("cone_%s" % color.strip("#"))
+    image): the light-cone hint from a projector to its hologram. Pixel-stepped (Closest).
+    Made once for each colour, strength and opacity: the name carries all three, so a cone
+    never takes another projector's material."""
+    name = ctx.name("cone_%s_s%.3f_o%.3f" % (color.strip("#"), float(strength), float(opacity)))
     m = bpy.data.materials.get(name)
     if m:
         return m
