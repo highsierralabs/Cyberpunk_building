@@ -56,8 +56,10 @@ node tools/render-loop.mjs [--blend FILE] [--frames a-b] [--res WxH] [--samples 
                                           # loop frames as PNG (default 1-288 -> renders/loop; ask 1-289 for the seam frame)
 node tools/encode-loop.mjs [--frames DIR] [--out FILE|none] [--phone FILE|none]   # the loop MP4 and the phone copy
 node tools/loop-seam.mjs [DIR]           # seam on DIR/frame_0001, 0145 and 0289.png (default renders/loop)
-node tools/release-build.mjs <dir> [--frames-dir DIR] [--still-res WxH] [--still-samples N] [--loop-res WxH] [--loop-samples N] [--resume]
-                                          # .blend, stills, frames, loop and phone copy into <dir>
+node tools/release-build.mjs <dir> [--frames-dir DIR] [--still-res WxH] [--still-samples N] [--loop-res WxH] [--loop-samples N]
+                                          # .blend, stills, loop and phone copy into <dir>; frames into --frames-dir
+                                          #   (default renders/release_frames), 1, 145 and 289 also kept in <dir>/frames
+node tools/release-build.mjs <dir> --skip-build --resume   # continue an interrupted loop render with the same .blend
 node tools/release-check.mjs <dir>        # release-file, release-stills, release-loop, release-phone
 ```
 
@@ -231,8 +233,7 @@ by the orchestrator.
   with a compute device set in its preferences uses it, one without renders on the CPU `[O]`.
 - Two builds of the same source are not byte-identical (the .blend hashes differ), so
   `release-build --resume` refuses after a rebuild: resume only with `--skip-build` `[O: repair 1]`.
-- `cafe-window-warm` passes with a thin margin (window/wall 1.37 against 1.30): light added
-  near the storefront can fail it `[O: T08]`.
+- `cafe-window-warm` had a thin margin after T08 (1.37 against 1.30); polish raised it to 1.60 `[O: T08, T09]`.
 - Hero still, 3840x2160 at 256 samples: 159.9 s; loop frames at 1080p: 16 to 17 s at 64
   samples, 28 to 29 s at 128, and 128 looked the same as 64 on a 1:1 crop `[O: T08]`.
 
