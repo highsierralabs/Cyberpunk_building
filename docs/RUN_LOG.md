@@ -104,6 +104,8 @@ approval; no second question was asked.
 - 16:30, T04 reported done; checked (check-task PASS 28.0 s); committed f51c3f7. Wave 1 complete, 45 minutes from start to last report
 - 16:31, whole gate over the tree with seven modules: `node scripts/gate.mjs --allow-missing` GATE PASS in 49.3 s, 14 of 14 scene cases pass (878 objects, 40,373 faces, 505 packed images), qualified only by `shots` not present (the layout's views stood in for shots)
 - 16:32, R9: the full scene rebuilt in the operator's live Blender through the MCP (`mcp_rebuild.py`, 878 objects in 3.5 s) and looked at through the hero view (16 samples, 10.2 s); the picture kept outside the build in the review folder, `r9/2026-12-13_1632_wave1_hero_live.png`; 117 active minutes
+- 16:33, T08 executor started (Opus 5.5, background), alone, allowed to drive the live Blender to frame cameras; 118 active minutes
+- 17:33, T08 reported done; checked: the full gate (no `--allow-missing`) through the evidence runner, first inconclusive because the gate left its `scene-checks` member out of its result file (fixed in T00's `scripts/gate.mjs`, 9f44306), then `pass` on all 21 required cases in 64.0 s; check-task T08 PASS 40.6 s; all seven stills looked at. Committed 3161cc8. `loop-seam` added to the contract's gate cases with obligation `r7-loop-seam`; 178 active minutes
 
 **Waits on the operator.**
 
@@ -151,7 +153,7 @@ Things that went wrong with the run itself, not with the build. Added when they 
 
 | Id | When | What happened | What it cost | How it stands |
 |---|---|---|---|---|
-| I-01 | 2026-12-13 15:45 | The orchestrator pushed commits 5cb5a7b..ec706f0 to the private remote with the profile's gate (`node scripts/gate.mjs`) red: it fails while modules are missing, and only `--allow-missing` was green. Baseline rule 11 asks for the gate green before a push | Nothing lost; the remote holds a tree whose gate is red by design until wave 1 lands | No further push until `node scripts/gate.mjs` passes over the committed tree |
+| I-01 | 2026-12-13 15:45 | The orchestrator pushed commits 5cb5a7b..ec706f0 to the private remote with the profile's gate (`node scripts/gate.mjs`) red: it fails while modules are missing, and only `--allow-missing` was green. Baseline rule 11 asks for the gate green before a push | Nothing lost; the remote holds a tree whose gate is red by design until wave 1 lands | Closed 17:40: the full gate passed over the committed tree (receipt 20261214T013518460Z-gate-d166af) before the next push |
 
 ## Resumptions
 

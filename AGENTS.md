@@ -47,6 +47,20 @@ node scripts/gcg-evidence.mjs status     # the evidence harness (orchestrator on
 `--atmos` adds the `atmos` module and drops the stage's own brighter light (the stage is lit
 brighter than the night so a module alone is readable).
 
+Built by T08 `[O: T08, rerun by the orchestrator]`:
+
+```
+node tools/render-stills.mjs <blend> <outdir> [--only hero] [--res WxH] [--samples N]   # stills as JPEG
+node tools/render-loop.mjs <blend> <framesdir> [--samples N]   # 289 PNG frames at 1080p; resumes
+node tools/encode-loop.mjs <framesdir> <out.mp4> [--phone <phone.mp4>]   # H.264 loop and the phone copy
+node tools/loop-seam.mjs <frame1> <frame289> [<frame145>]   # seam measure on two or three PNGs
+node tools/release-build.mjs <dir> [--still-samples N] [--loop-samples N]   # .blend, stills, frames, loop, phone copy
+node tools/release-check.mjs <dir>        # release-file, release-stills, release-loop, release-phone
+```
+
+A full release build at the shots' own samples: about 20 minutes of stills, 80 minutes of loop
+(64 samples, 16 to 17 s a frame) and 30 s of encoding `[O: T08, estimated from measured frames]`.
+
 Live Blender (orchestrator only), through the MCP's `execute_blender_code`:
 `exec(open(r"<repo>\scripts\mcp_rebuild.py").read(), {"CPB_ROOT": r"<repo>", "CPB_OPTIONS": {"view": "hero"}})`
 rebuilds the scene from the scripts into the open session (options `only`, `skip`, `view`,
@@ -198,6 +212,24 @@ by the orchestrator.
 - `SLAB_EDGE` (T01) and `GALLERY_ZONE` (T03) overlap at z 4.0 to 4.35 across x 0.3 to 7.6;
   T01 builds no slab edge across the gallery zone and T03 hides the band with a kerb
   `[O: T01, T03]`.
+
+### Observed by T08
+
+- The street is 13 m wide: from inside it the whole building needs an 11 mm lens. The hero,
+  holograms and loop cameras stand behind the opposite wall (y -19, -20, -17) and see past it
+  through their clip start (7.9, 9.6, 6.2 m); `tests/shots` checks every point of the wall
+  face and far-side props in each such frame is clipped. Fog still renders through them `[O: T08]`.
+- The billboard (z 21 to 24.2) sits behind the parapet (z 20.1): from the street only its upper
+  half shows; the roof still shows it whole `[O: T08]`.
+- ffmpeg's `-stream_loop 4` over a PNG sequence drops a frame at each repeat from the second
+  on, and the file still probes as 1440 frames. `encode-loop` joins five inputs with the
+  concat filter instead `[O: T08]`.
+- The saved file's `scene.cycles.device` is CPU (the build sets no device); a person opening
+  it renders on the CPU unless they choose GPU Compute `[O: T08]`.
+- `cafe-window-warm` passes with a thin margin (window/wall 1.37 against 1.30): light added
+  near the storefront can fail it `[O: T08]`.
+- Hero still, 3840x2160 at 256 samples: 159.9 s; loop frames at 1080p: 16 to 17 s at 64
+  samples, 28 to 29 s at 128, and 128 looked the same as 64 on a 1:1 crop `[O: T08]`.
 
 ### Animation and the loop
 

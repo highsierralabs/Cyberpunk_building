@@ -28,7 +28,7 @@
           "neon-present", "holo-animated", "atmosphere-present", "dark-with-accents",
           "pixel-textures", "low-poly",
           "street-dressing", "figures-placed",
-          "rebuild-from-source"
+          "rebuild-from-source", "loop-seam"
         ]
       }
     },
@@ -71,6 +71,10 @@
       "requirement": "R5", "owner": "operator", "evidence": "check", "check": "gate",
       "cases": ["street-dressing", "figures-placed"], "subject": "source"
     },
+    "r7-loop-seam": {
+      "requirement": "R7", "owner": "operator", "evidence": "check", "check": "gate",
+      "cases": ["loop-seam"], "subject": "source"
+    },
     "r8-rebuildable": {
       "requirement": "R8", "owner": "operator", "evidence": "check", "check": "gate",
       "cases": ["rebuild-from-source"], "subject": "source"
@@ -101,7 +105,7 @@
     "release": {
       "requires": [
         "gate-green", "r1-opens-renders", "r2-building", "r3-neon-night", "r4-pixel-lowpoly",
-        "r5-street-people", "r8-rebuildable", "r1-release-file", "r6-stills", "r7-loop",
+        "r5-street-people", "r7-loop-seam", "r8-rebuildable", "r1-release-file", "r6-stills", "r7-loop",
         "r10-phone-file", "r10-phone-report"
       ]
     }
