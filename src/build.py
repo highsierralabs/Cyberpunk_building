@@ -43,6 +43,23 @@ def _args():
     return opt
 
 
+def _forget_home_folder():
+    """Factory startup points the Shading workspace's file browser at the user's Documents
+    folder, and a saved file carries that path (the account name in it). Point every file
+    browser at the file's own folder instead. The field is a fixed buffer saved whole: a
+    short string leaves the old path's tail behind its terminator, so it is overwritten
+    with a long neutral one first. Returns how many were changed."""
+    n = 0
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "FILE_BROWSER" and space.params is not None:
+                    space.params.directory = b"//" + b"_" * 254
+                    space.params.directory = b"//"
+                    n += 1
+    return n
+
+
 def main():
     opt = _args()
     from cpb.core import runner
@@ -55,6 +72,7 @@ def main():
     rec = runner.run(sc, only=opt["only"], skip=opt["skip"], factory_startup="--factory-startup" in sys.argv)
     out = os.path.abspath(opt["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    print("[build] file browsers pointed at the file's folder: %d" % _forget_home_folder())
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=False, relative_remap=True)
     try:
         shown = os.path.relpath(out, os.path.dirname(HERE))

@@ -7,7 +7,7 @@ owns: [plans/T00-foundation.md, stack.json, scripts/**, src/build.py, src/harnes
        src/cpb/__init__.py, src/cpb/core/**, tests/run_tests.py, tests/core/**,
        tests/checks/**]
 reads: [architecture.md, AGENTS.md]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # T00: Foundation
@@ -264,6 +264,14 @@ an empty scene (`--factory-startup`, then `scene.wipe`). The gate deletes and re
     `socket.create_connection`, `__import__("socket")`) and matches nothing in `src/` or
     `tools/` (`socket` alone is a node socket there, so only the module's functions count).
   - gate: node scripts/gate.mjs GATE PASS in 66.3 s: 114 unit tests pass, 15 scene checks pass (dark-with-accents median 0.099 against 0.12, accents 2.3%; cafe-window-warm 0.254 against 0.159; loop-seam 0.00001 and 0.1022).
+- [x] 2026-12-14 After the release, before going public (operator's direction): a scan of
+  every blob in the history found the account name once, in the released `.blend`:
+  `C:\Users\<account>\Documents`, the folder of the Shading workspace's file browser, which
+  factory startup sets (Surprises 15). `src/build.py` now points every file browser at the
+  file's own folder before saving (T00-D16). Evidence: a build to `.tmp/T12/check.blend`
+  holds neither the account name, the machine name nor a `C:\Users\` path (0, 0, 0); the
+  released file still holds one of each, as before (left as released, by the operator's
+  choice); reopened, the new file's browser folder reads `//`. Gate below.
 
 ## 9. Surprises and discoveries
 
@@ -310,6 +318,12 @@ For the orchestrator to carry into AGENTS.md where useful:
     `core.render`.
 14. The plan's §4 mentioned `core.layout.SHOT_NAMES`; per the brief there is none
     (`test_no_shot_list_in_layout`), and the checks find shots by `cpb_shot`.
+15. **A file saved from factory startup carries the user's Documents folder** [O,
+    2026-12-14]: the Shading workspace has a file browser whose `params.directory` factory
+    startup sets to it, and the file keeps it. The field is a fixed buffer saved whole:
+    writing `//` over it left `Users\<account>\Documents` behind the terminator, so it is
+    first overwritten with a longer neutral string. The kit's `pre-push` scan did not report
+    the path in the `.blend` when the release was pushed.
 
 ## 10. Decision log
 
@@ -330,6 +344,7 @@ For the orchestrator to carry into AGENTS.md where useful:
 | T00-D13 | The gate's cases: one per member (plans-check, py-compile, unit-tests, build, modules-present) and one per scene check, plain ids; `scripts/` is byte-compiled too | The brief's result form; `mcp_rebuild.py` and `py_compile_all.py` are Python too |
 | T00-D14 | `check-task` builds nothing for T00 and the whole scene for T08; module tasks build core plus their module and run the checks of scope "module" whose needs are only that module | `cameras-render` and `dark-with-accents` judge the whole scene, so only the gate (and T08) run them |
 | T00-D15 | Toy modules and planted faults live in `.tmp/T00/`; `--extra-modules DIR` (build, harness, tests, gate, check-task) adds a directory to `cpb.__path__` for them, and the gate prints it as a qualification | The checks had to be seen passing on a whole scene and failing on each fault without writing any module's paths |
+| T00-D16 | (2026-12-14) `src/build.py` points every file browser at `//` before saving, overwriting the whole field first | A saved file must not carry a home-folder path (AGENTS.md §6); the repository goes public. The released v1.0.0 file is not rebuilt: the operator chose to publish it as released |
 
 ## 11. Contract change requests
 
