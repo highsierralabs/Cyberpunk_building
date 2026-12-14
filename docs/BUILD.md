@@ -289,10 +289,12 @@ looks are kept with the run's review files, outside the repository; the run log 
 - **Another machine, GPU or system.** Only this Windows machine with one RTX 4070 SUPER, and
   only Blender 5.2.2 LTS. Render times elsewhere, on the CPU, or on another GPU are unknown.
   The Node-free path above ran here only.
-- **The phone copy on a phone (R10).** The release check reads its encoding and decodes its
-  passes; whether it starts, plays smoothly and shows no jump on the operator's Android phone
-  rests on the operator's report. *(Waiting on the operator's report from their Android
-  phone.)*
+- **The phone copy on a phone (R10), by a check.** The release check reads its encoding and
+  decodes its passes; how it plays on a phone rests on the operator's report. They played
+  the released file from the private repository on their Android phone and reported, at
+  22:34 on 2026-12-13, "Plays well": it starts promptly, plays smoothly, the loop passes with
+  no visible jump and the colours look right (the option they chose). No other phone, and no
+  iPhone, was tried.
 - **Rendering from Blender's window.** The checks open the file headless, without scripts. The
   window path (open, choose a camera, render) rests on R9's looks in the live Blender: during
   the build through the MCP's `look`, and at the release through Blender's own render
@@ -407,9 +409,80 @@ round read, and what it left is in "Known limits".
   camera and frame (not part of the release). Every render through `tools/render_shots.py`
   ends with Blender's own `Error: Not freed memory blocks: 2`; the renders are complete and the
   exit code is 0.
-- **Not verified on real hardware:** the phone copy on the operator's Android phone (R10)
-  until they report; any machine, GPU or Blender version other than the one above.
+- **Not verified on real hardware:** the phone copy on any phone but the operator's Android
+  phone, where they reported it plays well (R10); any machine, GPU or Blender version other
+  than the one above.
 
 ## Build cost
 
-Filled in at the closeout.
+Figures as of 2026-12-13 22:35 (PST), when this section was written: the closeout commit,
+the last gate and release-check runs, the tag and the push are not in them.
+
+| | |
+|---|---|
+| Started | 2026-12-13 13:59 (PST), the run log's first clock reading |
+| Elapsed | 8 h 36 min from the brief to this section |
+| Active time | 428 minutes (the clock less 88 minutes of waits on the operator), against no ceiling (full mode) |
+| The operator's part | The opening questions (4, waited 19 min), the design approval (with one rider, waited 18 min), and after the release render the phone report (waited 51 min) |
+| Models | Claude Opus 5.5 (`claude-opus-5-5`): the orchestrating session and 13 subagents (the eleven tasks' executors, the planted faults, the repair batch). Claude Sonnet 5.5 (`claude-sonnet-5-5`): the stranger's pass. Claude Haiku 5.5 (`claude-haiku-5-5`): one probe of which instruction files a subagent sees. Codex `gpt-6.2-astra`: the two review rounds |
+| API responses | 1,893 |
+| Output tokens | 2,384,602 |
+| Input tokens | 3,858 uncached, 6,221,196 written to cache, 475,853,486 read from cache |
+| Metered cost | $175.45, read from Claude Code's usage log for the orchestrating session at 22:35 ($1.27 at 14:01) |
+| What the meter covers | Not established: whether the session's figure counts its subagents' usage has not been checked |
+| Weekly meter | 22% at the start (14:01) and 29% at 22:35, both from the same usage log |
+
+**By stage**, from the run log's progress lines, by the clock, with the waits on the operator
+taken out:
+
+| Stage | Minutes | What it covers |
+|---|---:|---|
+| Opening set and design | 23 | 13:59 to 14:59: the machine, the questions, the look prototype, the design and its approval (37 minutes of waits taken out) |
+| Foundation | 46 | 14:59 to 15:45: T00 (the kit, the contracts, the gate), its check, AGENTS.md and the evidence contract |
+| The parallel tasks | 45 | 15:45 to 16:30: seven modules at once, T01 to T07, each checked and committed as it came in |
+| Integration and its checks | 69 | 16:30 to 17:39: the whole gate, the scene in the live Blender, T08 (cameras and render tools, 60 minutes), a gate fix |
+| The stranger's pass, planted faults and their repairs | 41 | 17:39 to 18:20: a candidate release, twelve planted faults and eight gaps closed, the stranger's pass, two encoder fixes |
+| Polish | 48 | 18:20 to 19:08: T09, alone |
+| Review rounds and repairs | 32 | 19:08 to 19:40: round 1, its triage, repair batch 1 (about 20 minutes), the gate |
+| Release and closeout | 124 | 19:40 to 22:35: round 2 (19:41 to 19:45, beside the render), the release render (104 minutes), the release check, R9, T10, the push, the phone report (51 minutes of wait taken out), this closeout |
+
+**By agent**, from Claude Code's own transcripts, each API response counted once:
+
+| Agent | Model | API responses | Input (uncached) | Output | Cache writes | Cache reads | First to last response |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Orchestrating session | `claude-opus-5-5` | 303 | 648 | 285,979 | 833,287 | 67,614,896 | 515 min |
+| T00 foundation | `claude-opus-5-5` | 93 | 188 | 245,480 | 532,550 | 26,416,543 | 44 min |
+| T01 building | `claude-opus-5-5` | 94 | 190 | 176,134 | 328,072 | 24,085,551 | 37 min |
+| T02 café | `claude-opus-5-5` | 108 | 216 | 179,860 | 363,015 | 29,897,266 | 36 min |
+| T03 stairway | `claude-opus-5-5` | 87 | 174 | 185,942 | 345,307 | 23,390,192 | 35 min |
+| T04 street | `claude-opus-5-5` | 124 | 248 | 211,000 | 513,214 | 36,622,756 | 45 min |
+| T05 signs and holograms | `claude-opus-5-5` | 114 | 230 | 145,490 | 329,127 | 30,005,721 | 34 min |
+| T06 figures | `claude-opus-5-5` | 90 | 182 | 171,228 | 356,909 | 24,882,884 | 35 min |
+| T07 atmosphere | `claude-opus-5-5` | 116 | 232 | 135,348 | 350,516 | 30,935,591 | 36 min |
+| T08 shots and render tools | `claude-opus-5-5` | 171 | 348 | 154,058 | 388,483 | 47,964,969 | 60 min |
+| Planted faults and closing the gaps | `claude-opus-5-5` | 132 | 272 | 118,476 | 341,740 | 29,377,868 | 34 min |
+| Probe of a subagent's instruction files | `claude-haiku-5-5` | 1 | 2 | 647 | 51,099 | 0 | 0 min |
+| Stranger's pass on a candidate | `claude-sonnet-5-5` | 57 | 114 | 45,216 | 172,213 | 6,708,676 | 9 min |
+| T09 polish | `claude-opus-5-5` | 202 | 408 | 141,977 | 448,283 | 56,146,752 | 47 min |
+| Repair batch 1 | `claude-opus-5-5` | 110 | 220 | 97,110 | 288,100 | 21,072,873 | 18 min |
+| T10 README, build page and pictures | `claude-opus-5-5` | 91 | 186 | 90,657 | 579,281 | 20,730,948 | 120 min |
+| **All agents** | `claude-opus-5-5` | 1,835 | 3,742 | 2,338,739 | 5,997,884 | 469,144,810 | |
+| **All agents** | `claude-haiku-5-5` | 1 | 2 | 647 | 51,099 | 0 | |
+| **All agents** | `claude-sonnet-5-5` | 57 | 114 | 45,216 | 172,213 | 6,708,676 | |
+| **The run** | all models | 1,893 | 3,858 | 2,384,602 | 6,221,196 | 475,853,486 | |
+
+**How to read these.**
+
+- The dollar figure is what Claude Code metered at API prices. On a subscription it is an
+  estimate of the work's size, not a bill.
+- Whether it counts the subagents' usage is not established, so it may cover the
+  orchestrating session only.
+- The weekly meter is the account's, so a change in it is an upper bound if other sessions
+  ran in the same hours.
+- Not counted: Codex's usage for the two review rounds (another service); the machine's
+  work (headless Blender builds, every gate run, the release render's 104 minutes of GPU
+  time, ffmpeg); the live Blender's renders through the MCP.
+- A subagent's "first to last response" is its span by the clock, tool runs included. The
+  spans overlap where agents ran side by side, so they do not add up to the build's time.
+  T10's 120 minutes include the time it waited for the release render to finish before it
+  was resumed.

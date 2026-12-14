@@ -99,8 +99,8 @@ setting needed.
 - A render uses the GPU only when Blender's preferences have one turned on (above).
   Without one it renders on the CPU; how long that takes was not measured.
 - It was built and rendered only with Blender 5.2.2 LTS, on one Windows machine with one RTX
-  4070 SUPER. Whether the phone copy plays well on a real phone rests on the operator's own
-  report from an Android phone.
+  4070 SUPER. The phone copy was played on one Android phone, where it played well (the
+  operator's report); no other phone was tried.
 - The hero, holograms and loop cameras stand behind the far side of the street and look
   through its wall (the street is too narrow to frame the building from inside it). Move one
   of them and the wall can come into view.
@@ -119,7 +119,18 @@ and the [run log](docs/RUN_LOG.md).
 
 ## Build cost
 
-Filled in at the closeout.
+Built on 2026-12-13 by an autonomous run of the go-claude-go skill in Claude Code.
+
+| | |
+|---|---|
+| Time | 8 h 36 min from the brief to these figures (22:35), 7 h 8 min of it active; the closeout's checks, the tag and the push came after |
+| The operator's part | 4 questions answered and the design approved with one rider (a phone copy of the loop); after that, one report on the phone copy from their Android phone |
+| Agents | Claude Opus 5.5 orchestrating, with 15 subagents (13 on Opus 5.5, 1 on Sonnet 5.5, 1 on Haiku 5.5); reviewed by Codex (`gpt-6.2-astra`) in 2 rounds |
+| Output | 2.38 million output tokens over 1,893 API responses |
+| Metered cost | $175 at API prices as Claude Code metered it: an estimate on a subscription, not a bill |
+
+The breakdown by agent and by stage, and how to read these figures, is in
+[docs/BUILD.md](docs/BUILD.md#build-cost).
 
 ## License
 
