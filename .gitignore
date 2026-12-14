@@ -12,3 +12,6 @@ node_modules/
 # Evidence harness: generated
 .gcg/runs/
 .gcg/assessments/
+
+# The showcase film (T11): rebuilt by node showcase/showcase.mjs, not tracked
+showcase/cyberpunk_building_showcase.mp4
