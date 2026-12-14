@@ -99,6 +99,32 @@ the still named).
 - P-21 (T08 report) The saved file renders on the CPU (no device set). Decide whether the
   build sets `scene.cycles.device = 'GPU'` and what Blender does with it when no GPU is set up
   in preferences; say it in docs/BUILD.md either way.
+- P-22 (stranger's pass, 18:06 to 18:16, on a candidate from 6d96d05; its words are condensed
+  here) **Weakest still: `roof`.** The roof clutter (tank, antennas, dishes, string lights) is
+  almost black; only the billboard reads; after a gamma lift the content is there, so the
+  light and grade hide it.
+- P-23 (stranger) **Weakest part: the café's interior and customers.** In the `cafe` still
+  and a straight-on render only the barista could be identified; no customer was found; the
+  counter and espresso machine are dim shapes (the machine not found at all). Glass
+  reflections, rain and the lamp post in front obscure the rest. At hero scale the café
+  interior is a dark rectangle behind rain.
+- P-24 (stranger) The NEKO NOIR "N" is struck through: the sign post's cyan cap crosses it in
+  `cafe`, and the purple can hologram's base and bracket sit on it in `hero` and the loop.
+- P-25 (stranger) HEIWA-SO is never legible as a word: "HEIWA-SC" (stairway), "HEIWA-S1 3"
+  (street), "HEIWA- 17 3" / "HETWA-" in the loop; the S dark in every sampled loop frame,
+  the right end hidden by a stair post and a red "3".
+- P-26 (stranger) The red OPEN neon in the window covers the menu board ("LATTE ... NEKO
+  MOCHA") in `cafe` and straight on.
+- P-27 (stranger, with P-19) The alley steam is a dithered mosaic blob with a hard
+  diamond-pattern edge (`alley`, left): reads as pixel noise, not steam.
+- P-28 (stranger) The loop camera frames the building from the ground floor to about the
+  fourth row: the roof, HOSHIKO and the top of the vertical neon are cropped, so the loop
+  never shows the roof. Decide whether a wider loop frame keeps the street's life readable.
+- P-29 (stranger) The stair person is a dark silhouette found only after a brightness lift;
+  the umbrella walker's canopy is almost invisible (a coat with a neon pole); in the hero the
+  left and right neighbouring walls drop into black.
+- P-30 (stranger) Flicker is subtle: lit-pixel counts in sign regions vary only 6 to 8 %;
+  only HEIWA's letters drop out. Consider one or two signs with a clearer flicker.
 - Note for every change: `cafe-window-warm` passes with a thin margin (1.37 against 1.30).
 - P-11 (orchestrator, `.tmp/T07/z_hero_f145.png`) The lower third of the hero (street level:
   café, entrance, props) is dark and small compared with the signs above; the café's warm
