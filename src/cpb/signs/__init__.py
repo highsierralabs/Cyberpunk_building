@@ -54,7 +54,8 @@ def vertical_banner(ctx):
     glyphs = names.KANA["banner"]
     cell = 0.15
     parts.neon_glyphs(ctx, fr, slot.name, "banner", glyphs, (0.0, h / 2 - 0.28), cell, 0.07, 0.032, "neon_pink",
-                      NEON_STRENGTH, flick={1: ("stutter", 11), 3: ("dead", 23), 4: ("buzz", 5)}, vertical=True,
+                      NEON_STRENGTH, flick={0: ("stutter", 13), 1: ("stutter", 11), 3: ("dead", 23), 4: ("buzz", 5),
+                                            5: ("stutter", 17)}, vertical=True,
                       gap=1.5, back_w=0.0)
     parts.transformer(ctx, fr, "banner", (0.0, h / 2 + 0.27, -0.14), size=(0.5, 0.3, 0.3))
     parts.cable(ctx, "banner_cable_0", fr.p(0.25, h / 2 + 0.3, -0.14), (8.06, -0.36, slot.center[2] + h / 2 + 0.15), 0.12)
@@ -95,23 +96,27 @@ def street_holo(ctx):
     slot = _slot("street_holo")
     fr = Frame.of(slot)
     x, y, z = slot.center
-    top = 3.1
+    # T09 (P-24): a lower pole with a small projector head, and the can floating higher over
+    # its light cone, so from the hero, the loop, the holograms and the café cameras the
+    # head stays under NEKO NOIR's letters and the can over them (it used to sit on the "N")
+    top = 3.0
+    can_bottom = 3.65
     geom.box(ctx, "pole_base", (0.32, 0.32, 0.08), (x, y, layout.SIDEWALK_Z + 0.04), parts.steel(ctx))
     geom.prism(ctx, "pole", 0.065, top, (x, y, layout.SIDEWALK_Z), parts.steel(ctx), sides=6)
     geom.box(ctx, "pole_junction", (0.2, 0.14, 0.32), (x, y - 0.1, 1.3), parts.backing_material(ctx, "steel"))
     poster = materials.pixel_surface(ctx.name("pole_poster"), _pole_poster().to_image(ctx.name("tex_pole_poster")),
                                      roughness=0.4)
     geom.panel(ctx, "pole_poster", (0.3, 0.45), (x, y - 0.07, 1.95), (0.0, -1.0, 0.0), poster, uv="fit")
-    size = (2.4, 2.4)
-    pv = top - z + 0.11
-    box, lens = parts.projector(ctx, fr, "can", (0.0, pv, 0.0), sprites.CYAN, facing="up", size=(0.5, 0.5, 0.22))
-    hv = pv + 0.11 + 0.12 + size[1] / 2
+    size = (2.2, 2.2)
+    pv = top - z + 0.06
+    box, lens = parts.projector(ctx, fr, "can", (0.0, pv, 0.0), sprites.CYAN, facing="up", size=(0.32, 0.32, 0.12))
+    hv = can_bottom - z + size[1] / 2
     can = sprites.can_sheet()
     parts.hologram(ctx, fr, slot.name, "can", can, size, (0.0, hv, 0.0), HOLO_STRENGTH * 1.1, opacity=0.88, seed=103)
     parts.light_cone(ctx, fr, "can", lens, (0.0, hv, 0.0), size, sprites.CYAN, strength=1.2, opacity=0.10,
                      light_energy=BEAM_ENERGY)
     # a neon ring round the projector's head
-    ring = [fr.p(0.34 * math.cos(a), pv + 0.08, 0.34 * math.sin(a)) for a in (k * math.pi / 4 for k in range(9))]
+    ring = [fr.p(0.24 * math.cos(a), pv + 0.04, 0.24 * math.sin(a)) for a in (k * math.pi / 4 for k in range(9))]
     c0 = ring[0]
     verts, faces = strokes.tube_mesh([(ring[k] - c0, ring[k + 1] - c0) for k in range(8)], 0.018, (0, 0, 1))
     o = geom.mesh_object(ctx, "neon_can_ring", verts, faces, materials.neon("neon_cyan", FRAME_STRENGTH),
@@ -263,8 +268,10 @@ def stair_side(ctx):
     w, h = slot.size
     front = _wall_box(ctx, fr, "stair_box", (w, 0.08, h), (0.0, 0.0), "black")
     text = names.NAMES["residents"]
-    cell = 0.042
-    parts.neon_glyphs(ctx, fr, slot.name, "stair", text, (-_text_width(text, cell) / 2, 3 * cell), cell, front + 0.025,
+    # T09 (P-25): smaller letters set from the box's left end, so the stair's rail and the
+    # person on the stairs, in front of its right end, no longer cut the word
+    cell = 0.034
+    parts.neon_glyphs(ctx, fr, slot.name, "stair", text, (-w / 2 + 0.12, 3.5 * cell), cell, front + 0.025,
                       0.011, lambda k: "neon_red" if text[k] == "3" else "neon_white", NEON_STRENGTH * 0.8,
                       flick={4: ("stutter", 41)}, back_w=front)
     parts.transformer(ctx, fr, "stair", (w / 2 + 0.2, 0.0, -0.05 + 0.08), size=(0.2, 0.14, 0.22), conduit_to=-1.0)
@@ -312,7 +319,7 @@ def neighbour_right(ctx):
     word = names.NAMES["ramen"]
     cell = 0.09
     parts.neon_glyphs(ctx, fr, slot.name, "ramen", word, (bu - _text_width(word, cell) / 2, 0.39), cell, front + 0.04,
-                      0.024, "neon_yellow", NEON_STRENGTH, flick={1: ("stutter", 61)}, back_w=front)
+                      0.024, "neon_yellow", NEON_STRENGTH, flick={1: ("stutter", 61), 3: ("stutter", 63)}, back_w=front)
     sub = names.KANA["ramen"]
     c2 = 0.045
     parts.neon_glyphs(ctx, fr, slot.name, "ramen_kana", sub, (bu - _text_width(sub, c2) / 2, -0.24), c2, front + 0.03,

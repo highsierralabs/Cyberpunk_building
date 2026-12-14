@@ -3,7 +3,9 @@ with a blinking warning light, television aerials, satellite dishes, vents and f
 planters, washing, string lights, junk. The roof billboard's footprint (T05) stays clear."""
 import math
 
-from cpb.core import anim, geom, layout as L, materials
+import bpy
+
+from cpb.core import anim, geom, layout as L, materials, palette, render, scene
 
 from . import plan, tex
 from .clutter import chair, crates, dish_mb, plant_pots
@@ -250,6 +252,66 @@ def coop_and_tires(ctx, S):
                                     S["foliage"]], z_ref=RZ)
 
 
+def _light(ctx, name, kind, loc, color, energy, size=0.1, target=None, spot_deg=None, scatter=True):
+    """A roof lamp `building.<name>`, tagged cpb_module_light=lamp (T09)."""
+    ld = bpy.data.lights.new(ctx.name(name), kind)
+    ld.color = palette.linear(color)
+    ld.energy = energy
+    if kind == "AREA":
+        ld.size = size
+    else:
+        ld.shadow_soft_size = size
+    if spot_deg is not None:
+        ld.spot_size = math.radians(spot_deg)
+        ld.spot_blend = 0.6
+    lo = bpy.data.objects.new(ctx.name(name), ld)
+    ctx.link(lo)
+    lo.location = loc
+    if target is not None:
+        render.look_at(lo, target)
+    lo.visible_volume_scatter = scatter
+    scene.tag(lo, "cpb_module_light", "lamp")
+    return lo
+
+
+def lights(ctx):
+    """Light the roof so its clutter reads (T09, P-22): the hut's bulkhead lamp and the string
+    lights cast light, the mast's warning lamp blinks red on its lattice, a security flood on
+    the front parapet lights the tank and the deck, and a cold back light (not in the fog)
+    rims the tank, the hut, the mast and the plume against the sky."""
+    h = plan.HUT
+    dx = (h.x0 + h.x1) / 2 - 0.5
+    _light(ctx, "roof_hut_lamp", "POINT", (dx, h.y0 - 0.35, RZ + 2.1), "#ffcf95", 60.0)
+    _light(ctx, "roof_string_a", "POINT", ((h.x1 + 7.35) / 2, (h.y0 + 4.4) / 2, RZ + 1.9), "#ffda9e", 35.0, 0.3)
+    _light(ctx, "roof_string_b", "POINT", ((h.x0 + 2.3) / 2, (h.y0 + 1.0) / 2, RZ + 1.9), "#ffda9e", 35.0, 0.3)
+    _light(ctx, "roof_coop_bulb", "POINT", (-2.5, 4.3, RZ + 1.9), "#ffd49e", 45.0, 0.08)
+    mx, my = plan.MAST
+    red = _light(ctx, "roof_mast_red", "POINT", (mx, my - 0.2, RZ + 6.0), "#ff2a3a", 30.0)
+    anim.flicker(red.data, "energy", 7, kind="blink", on=30.0, off=0.4)
+    _light(ctx, "roof_flood", "SPOT", (7.4, 0.5, plan.PARAPET_TOP + 0.6), "#e1f2ff", 900.0, 0.15,
+           target=(3.5, 6.0, RZ + 1.5), spot_deg=80.0)
+    _light(ctx, "roof_flood_tank", "SPOT", (6.4, 0.45, plan.PARAPET_TOP + 0.25), "#ffdcad", 500.0, 0.1,
+           target=(5.0, 2.2, RZ + 3.6), spot_deg=70.0)
+    _light(ctx, "roof_rim", "AREA", (0.5, 13.5, 25.5), "#b3ccff", 2000.0, 6.0, target=(1.0, 4.0, RZ + 1.5),
+           scatter=False)
+
+
+def facade_fill(ctx):
+    """A broad, dim, cold light from the street side, low across the road and aimed up the
+    facade (the city's glow off the wet street), linked to light only this module's objects
+    (Cycles light linking, receiver collection CPB_building): the facade's forms (balconies,
+    AC units, belts, the cornice) read as a building behind its signs, while the rain, the
+    fog, the street and the café window keep their own light (T09, P-12, P-14)."""
+    lo = _light(ctx, "facade_fill", "AREA", (0.0, -11.0, 5.0), "#a1b3ff", 1100.0, 18.0, target=(0.0, 0.0, 14.0),
+                scatter=False)
+    lo.data.shape = "RECTANGLE"
+    lo.data.size_y = 4.0
+    lo.data.spread = math.radians(70.0)
+    lo.light_linking.receiver_collection = ctx.collection
+    scene.tag(lo, "cpb_module_light", "fill")
+    return lo
+
+
 def build_roof(ctx, S):
     slab_and_parapet(ctx, S)
     tanks(ctx, S)
@@ -260,3 +322,5 @@ def build_roof(ctx, S):
     vents(ctx, S)
     garden_and_junk(ctx, S)
     coop_and_tires(ctx, S)
+    lights(ctx)
+    facade_fill(ctx)

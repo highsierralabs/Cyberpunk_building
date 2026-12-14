@@ -55,10 +55,15 @@ def _counter(ctx, t):
     return out
 
 
+MACHINE_X = -5.0
+"""Where the espresso machine stands on the counter (dressing.py's steam rises from it)."""
+
+
 def _machine(ctx, t):
-    """The espresso machine on the counter in front of the barista (x -4.5): its maker's
-    panel faces the street, its group heads face the barista."""
-    x, y0, z0 = -4.5, P.COUNTER.y0 - 0.04, P.COUNTER.z1
+    """The espresso machine on the counter at the barista's right hand (x -5.0, she stands at
+    -4.5; T09 moved it half a metre so it no longer hides her from the street, P-06): its
+    maker's panel faces the street, its group heads face the barista."""
+    x, y0, z0 = MACHINE_X, P.COUNTER.y0 - 0.04, P.COUNTER.z1
     m = Batch()
     red, ch = t("machine"), t("chrome")
     m.span(x - 0.38, x + 0.38, y0, y0 + 0.3, z0, z0 + 0.38, red)
@@ -134,10 +139,10 @@ def _counter_props(ctx, t):
     for k in range(3):
         b.prism(0.04, 0.3 - k * 0.06, (-3.3 + k * 0.1, c.y0 + 0.35, z), t("ceramic"), sides=6, r_top=0.046)
     for k, s in enumerate(("syrup_a", "syrup_b", "syrup_c", "syrup_a")):
-        bx = -5.05 - k * 0.09
+        bx = -3.7 - k * 0.09
         b.prism(0.03, 0.24, (bx, c.y0 + 0.38, z), t(s), sides=5)
         b.prism(0.01, 0.06, (bx, c.y0 + 0.38, z + 0.24), t("black"), sides=4)
-    b.span(-5.45, -5.3, c.y0 + 0.1, c.y0 + 0.2, z, z + 0.12, t("steel"))
+    b.span(-4.3, -4.15, c.y0 + 0.1, c.y0 + 0.2, z, z + 0.12, t("steel"))
     b.prism(0.045, 0.13, (-3.55, c.y0 + 0.5, z), t("chrome"), sides=6, r_top=0.038)
     # a beckoning cat figurine on the counter's end, paw up
     cx = c.x1 - 0.15

@@ -424,7 +424,9 @@ def customer_table(ctx):
 def stair_person(ctx):
     fig = Figure(ctx, "stair_person")
     b = Build(s=0.98, w=0.97)
-    lk = look(fig, 505, "skin_5", "#0e0c0e", "#16161c", "hoodie", "cloth_olive", "cargo", "#141418",
+    # T09 (P-29): a mustard hoodie (was near black, #16161c): on the dark stair the person read
+    # only after a brightness lift
+    lk = look(fig, 505, "skin_5", "#0e0c0e", "#9a7424", "hoodie", "cloth_olive", "cargo", "#141418",
               sole="#d8d8dc", accent="neon_cyan")
     rise = 0.2
     pose = {"hip": (0.0, -0.07, 0.86), "spine": (12, 0, 0), "neck": (-4, 0, 0), "head": (-6, 0, -12), "hair": "none",
@@ -550,6 +552,11 @@ def umbrella_walker(ctx):
         ang = 2 * math.pi * k8 / 8
         pts = [(r[1] * math.cos(ang) * 1.005, r[2] * math.sin(ang) * 1.005, r[0] + 0.003) for r in rings[:4]]
         um.add(kit.tube_vf(pts, 0.004, 3), 1, xform=up)
+    # T09 (P-29): a glowing rim round the canopy's edge, lit like the shaft, so the clear
+    # canopy reads against the night (without it only the coat and the shaft showed)
+    rim = [(rings[0][1] * 1.008 * math.cos(2 * math.pi * k / 8), rings[0][2] * 1.008 * math.sin(2 * math.pi * k / 8),
+            0.0) for k in range(9)]
+    um.add(kit.tube_vf(rim, 0.007, 3), 2, xform=up)
     um.add(kit.tube_vf([(0.0, 0.0, H + can_h + 0.06), (0.0, 0.0, 0.1)], 0.009, 6), 2)
     um.add(kit.tube_vf([(0.0, 0.0, 0.1), (0.0, 0.0, -0.06), (0.03, 0.0, -0.11), (0.06, 0.0, -0.08)], 0.016, 6), 3)
     rng = fig.ctx.child_rng("umbrella_beads")

@@ -9,7 +9,7 @@ from cpb.core import anim, font, geom, materials, scene
 from cpb.core.pixel import Canvas
 
 from . import places as P
-from .furniture import _leaf
+from .furniture import MACHINE_X, _leaf
 from .kit import Batch, neon_batch
 from .textures import mat
 
@@ -239,7 +239,8 @@ def _steam(ctx):
         m = materials.pixel_surface(name, _steam_canvas().to_image(name), roughness=0.9, alpha=True)
     out = []
     z0, z1 = P.COUNTER.z1 + 0.5, P.COUNTER.z1 + 0.95
-    for k, (x, off) in enumerate(((-4.68, 0), (-4.42, 32), (-4.2, 64))):
+    mx = MACHINE_X
+    for k, (x, off) in enumerate(((mx - 0.18, 0), (mx + 0.08, 32), (mx + 0.3, 64))):
         o = geom.panel(ctx, "steam_%d" % k, (0.16, 0.24), (x, P.COUNTER.y0 + 0.12, z0), (0.0, -1.0, 0.0), m)
         u = [((i - off) % STEAM_PERIOD) / STEAM_PERIOD for i in range(anim.LOOP_FRAMES)]
         anim.write_pattern(o, "location", [round(z0 + (z1 - z0) * v, 5) for v in u], index=2)

@@ -16,7 +16,7 @@ NAMES = {
     "face_tag": "LINK",
     "ramen": "ZUZU",
     "club": "ODORU",
-    "residents": "HEIWA-SO 3",
+    "residents": "HEIWA-SO",
     "karaoke": "KARAOKE",
     "karaoke_tag": "24H",
     "hotel": "HOTEL",

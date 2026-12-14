@@ -144,7 +144,9 @@ def build(ctx):
 
     # ---- right neighbour: grey-green tile, taller, standing forward
     m, bays, MR = _wall(ctx, "nr", NR.x0, NR.x1, NR.y0, NR.z1, 4.5, 3.0, 4.5, "tile", 200,
-                        ("ZER0", "MOTH", "DRIFT", "HEX"), open_bays=(0,))
+                        ("ZER0", "MOTH", "DRIFT", "HEX"), open_bays=(0,),
+                        # T09 (P-13): more dark windows, so the lit ones stop reading as a grid
+                        weights={"dark": 8, "warm": 3, "tv": 1, "blinds": 2, "mixed": 1, "boarded": 1})
     # the return at x 8 (y -0.3 .. 0) and the side above the building's eaves
     side = MR["parapet"]
     m.quad([(NR.x0, NR.y0 + 0.3, 0.0), (NR.x0, NR.y0, 0.0), (NR.x0, NR.y0, NR.z1), (NR.x0, NR.y0 + 0.3, NR.z1)],
@@ -446,4 +448,26 @@ def _shop_light(ctx, prefix, i, x0, x1, z0, z1, y, out):
     lo.location = ((sx0 + sx1) / 2, y + out * 0.15, z0 + 1.6)
     lo.rotation_euler = (math.radians(-90 if out < 0 else 90), 0.0, 0.0)
     kit.tag(lo, "cpb_module_light", "lamp")
+    return lo
+
+
+def neighbour_fill(ctx):
+    """T09 (P-13, P-29): a broad, dim, cold light low across the road aimed up the street's
+    walls, linked (Cycles light linking, receiver collection CPB_street) to light only this
+    module's objects, so the neighbours' walls read faintly beside the building instead of
+    dropping into black; the rain and the fog are not lit by it."""
+    from cpb.core import palette, render
+    ld = bpy.data.lights.new(ctx.name("neighbour_fill"), "AREA")
+    ld.shape = "RECTANGLE"
+    ld.size, ld.size_y = 34.0, 4.0
+    ld.color = palette.linear("#a1b3ff")
+    ld.energy = 700.0
+    ld.spread = math.radians(70.0)
+    lo = bpy.data.objects.new(ctx.name("neighbour_fill"), ld)
+    ctx.link(lo)
+    lo.location = (0.0, -11.0, 6.0)
+    render.look_at(lo, (0.0, 0.0, 12.0))
+    lo.visible_volume_scatter = False
+    lo.light_linking.receiver_collection = ctx.collection
+    kit.tag(lo, "cpb_module_light", "fill")
     return lo

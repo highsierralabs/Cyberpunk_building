@@ -435,8 +435,14 @@ def crawl_message():
     return msg
 
 
-def crawl_sheet(frames=48, fw=40):
+def crawl_sheet(frames=None, fw=40):
+    """The ticker crawl. T09 (P-02): by default one frame per glyph, so the text steps a
+    whole glyph at a time like an LED ticker (it stepped 4 texels, cutting letters mid-glyph;
+    a 1- or 2-texel step needs a sheet wider than pixel.SHEET_MAX). Same speed as before:
+    32 glyphs a loop."""
     msg = say(crawl_message())
+    if frames is None:
+        frames = len(msg)
     adv = font.GLYPH_W + 1
     period = len(msg) * adv
     step = period // frames

@@ -100,9 +100,11 @@ def _lettering(ctx, t):
     # the shop's name in invented glyphs across two transom lights
     xs = P.MULLION_X
     zt = (P.TRANSOM_Z[1] + P.HEAD_Z) / 2
-    for k in (1, 2):
-        out.append(geom.panel(ctx, "decal_transom_%d" % k, (1.2, 0.3), ((xs[k] + xs[k + 1]) / 2, y, zt),
-                              (0.0, -1.0, 0.0), t("kana_gold_%d" % k)))
+    # (T09, P-26: over the two left lights, not the middle and right ones: from the café
+    # camera the right one hung across the menu board behind it)
+    for k, tk in ((0, 1), (1, 2)):
+        out.append(geom.panel(ctx, "decal_transom_%d" % tk, (1.2, 0.3), ((xs[k] + xs[k + 1]) / 2, y, zt),
+                              (0.0, -1.0, 0.0), t("kana_gold_%d" % tk)))
     # rain drops beaded on the outside of the big panes and the door's glass
     spans = [(xs[k], xs[k + 1], P.SILL_Z, P.TRANSOM_Z[0]) for k in (0, 1, 2, 4)]
     spans.append((P.DOOR_X[0] + 0.12, P.DOOR_X[1] - 0.12, SF.z0 + 0.36, P.DOOR_TOP - 0.13))

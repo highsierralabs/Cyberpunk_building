@@ -78,7 +78,7 @@ def _m(ctx):
                      roughness=0.5, metallic=0.3),
         "cabinet_front": S(ctx, "cabinet_front", _cabinet_canvas, roughness=0.5, metallic=0.3),
         "orange": F(ctx, "post_orange", "#d0601a", roughness=0.45),
-        "mirror": F(ctx, "mirror", "#c8ccd0", roughness=0.04, metallic=1.0),
+        "mirror": F(ctx, "mirror", "#c8ccd0", roughness=0.2, metallic=1.0),  # T09 (P-19): was 0.04
         "road_sign": S(ctx, "road_sign", _road_sign_canvas, roughness=0.35),
         "plate": S(ctx, "sign_plate", lambda: _plate_canvas(), roughness=0.4),
     }
@@ -436,7 +436,11 @@ def traffic_mirror(ctx, M):
     ring = [(0.36 * math.cos(2 * math.pi * k / n), -0.16, 2.6 + 0.36 * math.sin(2 * math.pi * k / n)) for k in range(n)]
     m.tube(ring + [ring[0]], 0.035, M["orange"], sides=4, caps=False, closed=True)
     face = [(p[0] * 0.95, -0.17, 2.6 + (p[2] - 2.6) * 0.95) for p in ring]
-    m.polygon(face, M["mirror"])
+    # T09 (P-19): a faceted convex face (a fan to a centre pushed out), not a flat disc, so
+    # it shows pieces of the lit street instead of reflecting the dark wall behind the camera
+    c = (0.0, -0.27, 2.6)
+    for k in range(n):
+        m.polygon([face[k], face[(k + 1) % n], c], M["mirror"])
     m.polygon([(p[0], -0.15, p[2]) for p in reversed(face)], M["orange"])
     return m
 

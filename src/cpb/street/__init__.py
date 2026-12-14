@@ -13,3 +13,4 @@ def build(ctx):
     walls.build(ctx)
     wires.build(ctx)
     props.build(ctx)
+    walls.neighbour_fill(ctx)

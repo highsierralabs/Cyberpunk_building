@@ -39,6 +39,10 @@ BACKLIT_GAIN = 1.4
 """Translucency colour gain: forward scattering makes backlit steam brighter than its albedo."""
 
 
+ALPHA_STEPS = 8.0
+"""Alpha levels in a puff drawing (the dither breaks the edge between two levels)."""
+
+
 def puff_atlas(seed):
     """A 64 x 64 canvas of four puffs: soft blobs in stepped alpha with a dithered rim."""
     c = pixel.Canvas(PUFF * 2, PUFF * 2, (0.86, 0.89, 0.95, 0.0))
@@ -53,8 +57,9 @@ def puff_atlas(seed):
             r = rng.uniform(0.17, 0.3) * PUFF
             d = np.maximum(d, 1.0 - np.hypot(xx - cx, yy - cy) / r)
         d = np.clip(d, 0.0, 1.0)
-        # four alpha steps, the edge between steps dithered: pixel-art smoke
-        q = np.floor(d * 4.0 + by * 0.999) / 4.0
+        # alpha in ALPHA_STEPS steps, the edge between steps dithered: pixel-art smoke (T09,
+        # P-27: four steps made a hard, diamond-patterned edge on a puff seen close)
+        q = np.floor(d * ALPHA_STEPS + by * 0.999) / ALPHA_STEPS
         a = np.clip(q, 0.0, 1.0) * 0.9
         shade = 0.82 + 0.18 * np.clip(d * 1.4, 0, 1)
         ox, oy = (k % 2) * PUFF, (k // 2) * PUFF

@@ -97,6 +97,22 @@ def build(ctx):
     c = P.COUNTER
     out.append(light(ctx, "pastry_lamp", "AREA", (c.x0 + 0.7, (c.y0 + c.y1) / 2 - 0.02, c.z1 + 0.42), 14.0,
                      "warm_cream", size=(1.1, 0.35)))
+    # T09 (P-23): soft lamps just inside the glass, high, that light the window-bar customers'
+    # faces and the table customer from the street side, and a spot on the espresso machine,
+    # so the people and the counter read from the street (the room's other lamps light them
+    # from above and behind). They point into the room, not at the wall round the window.
+    for k, (x, tx) in enumerate(((-6.0, -6.0), (-3.2, -3.2))):
+        out.append(light(ctx, "face_%d" % k, "AREA", (x, 0.35, 2.05), 160.0 if k == 0 else 40.0, "#ffcf9a",
+                         size=(0.4, 0.4), target=(tx, 1.3, 1.35)))
+    out.append(light(ctx, "face_table", "AREA", (-1.6, 2.6, 2.4), 60.0, "#ffcf9a", size=(0.4, 0.4),
+                     target=(P.anchor("customer_table").pos[0], P.anchor("customer_table").pos[1], 1.1)))
+    out.append(light(ctx, "face_barista", "AREA", (-4.4, 5.5, 2.25), 110.0, "#ffcf9a", size=(0.4, 0.4),
+                     target=(P.anchor("barista").pos[0], P.anchor("barista").pos[1], 1.45)))
+    ms = light(ctx, "machine_spot", "SPOT", (-5.0, 4.6, 2.3), 120.0, "#ffdcb0", radius=0.12,
+               target=(-5.0, 6.3, 1.2))
+    ms.data.spot_size = 0.52
+    ms.data.spot_blend = 0.7
+    out.append(ms)
     # the warm spill onto the sidewalk under the awning
     sf = P.STOREFRONT
     out.append(light(ctx, "spill", "AREA", ((sf.x0 + sf.x1) / 2, -0.75, 2.95), 140.0, "warm_lamp",

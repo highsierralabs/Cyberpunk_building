@@ -128,10 +128,11 @@ def _blade(ctx, t):
 def _window_neons(ctx, t):
     out = []
     xs = P.MULLION_X
-    # OPEN in red inside the pane left of the door, in a red frame, hung on chains
+    # OPEN in red inside the left pane, near its left edge, in a red frame, hung on chains
+    # (T09, P-26: in the pane left of the door it covered the menu board from the street)
     p = 0.032
     w = 4 * font.GLYPH_W + 3 * 2
-    cx, cz, y = (xs[2] + xs[3]) / 2, 1.95, 0.14
+    cx, cz, y = xs[0] + 0.05 + (w + 3) * p / 2, 1.95, 0.14
     ox = cx - (w - 1) * p / 2
     red = materials.neon("neon_red", 18.0)
     b = Batch()
@@ -144,10 +145,10 @@ def _window_neons(ctx, t):
     o = b.obj(ctx, "neon_open", density=64)
     scene.tag(o, "cpb_neon")
     out.append(o)
-    # the steaming cup inside the left pane
+    # the steaming cup inside the middle pane
     cyan, white = materials.neon("neon_cyan", 14.0), materials.neon("neon_white", 10.0)
     p = 0.034
-    ccx, ccz = (xs[0] + xs[1]) / 2, 1.95
+    ccx, ccz = (xs[1] + xs[2]) / 2, 1.95
     ox, oz = ccx - 5.5 * p, ccz + 4.5 * p
     c = Batch()
     neon_batch(CUP[:3], (ox + 1 * p, y, oz), p, 0.009, white, batch=c)

@@ -155,13 +155,19 @@ def build_rain(ctx):
 # ----------------------------------------------------------------------------- splashes
 
 
+CROWN_SPIKES = 7
+
+
 def _crowns(rng, centres, size):
-    """A crown of 4 thin spikes (triangles) at each centre: (verts, faces, centre per vert)."""
+    """A crown of CROWN_SPIKES thin spikes (triangles) at each centre, splayed outward:
+    (verts, faces, centre per vert). T09 (P-17): four tall spikes read as "V" marks from the
+    street camera; seven lower ones read as a splash's crown."""
     n = len(centres)
-    k = 4
-    ang = rng.uniform(0, math.pi / 2, n)[:, None] + np.arange(k)[None, :] * (math.pi / 2)
+    k = CROWN_SPIKES
+    step = 2 * math.pi / k
+    ang = rng.uniform(0, step, n)[:, None] + np.arange(k)[None, :] * step
     r = size * rng.uniform(0.7, 1.3, (n, 1)) * np.ones((1, k))
-    h = size * 1.3 * rng.uniform(0.7, 1.3, (n, 1)) * np.ones((1, k))
+    h = size * 0.85 * rng.uniform(0.7, 1.3, (n, 1)) * np.ones((1, k))
     w = size * 0.18
     c = np.repeat(centres[:, None, :], k, axis=1)
     cs, sn = np.cos(ang), np.sin(ang)

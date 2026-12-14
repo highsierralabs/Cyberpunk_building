@@ -194,3 +194,7 @@ def lamps(ctx, heads, M=None):
         h.make(ctx, "lamp_landing%d" % i, [grey, lens], density=64)
         point_light(ctx, "light_landing%d" % i, (x, y, z - 0.25), LAMP_COLOR, LAMP_ENERGY, kind, seed=300 + i,
                     radius=0.08)
+    # T09 (P-29): the landing lamps' warm spill over the first flight, where the person on the
+    # stairs stands (from the stairway camera they were a silhouette found only after a
+    # brightness lift)
+    point_light(ctx, "light_flight_spill", (3.4, -2.6, 4.1), "#ffe2c0", 40.0, "steady", seed=399, radius=0.1)
