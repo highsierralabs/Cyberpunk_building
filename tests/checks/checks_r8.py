@@ -7,10 +7,22 @@ import bpy
 from cpb.core import scene as cscene
 from cpb_checks import check, failed, passed
 
-NETWORK = re.compile(r"\burllib\b|\bhttp\.client\b|^\s*(import|from)\s+(requests|socket|ftplib|smtplib)\b"
-                     r"|\brequests\.(get|post)\b|\bsocket\.socket\b|\burlopen\b|https?://|\bfetch\(")
+_NET_MODULES = r"(requests|socket|urllib[23]?|http\.client|httpx|aiohttp|ftplib|smtplib)"
+NETWORK = re.compile(r"\burllib[23]?\b|\bhttp\.client\b|\burlopen\b|https?://|\bfetch\("
+                     # imports, also in a list (`import os, socket`) or by name (`__import__("socket")`)
+                     r"|^\s*import\s+([\w.]+\s*(as\s+\w+\s*)?,\s*)*" + _NET_MODULES + r"\b"
+                     r"|^\s*from\s+" + _NET_MODULES + r"\b|[\"']" + _NET_MODULES + r"(\.\w+)*[\"']"
+                     # calls (`socket` alone is a node socket here, so only its module's functions)
+                     r"|\brequests\.(get|post|put|patch|head|delete|request|Session|session)\b"
+                     r"|\bsocket\.(socket|create_connection|create_server|getaddrinfo|socketpair|fromfd)\b")
 OUTSIDE_READ_SRC = re.compile(r"\bopen\(|images\.load|libraries\.load|wm\.append|wm\.link|import_scene|import_image"
-                              r"|load_post")
+                              r"|load_post"
+                              # numpy's file readers (review round 1, item 16: `np.load` was missed)
+                              r"|\b(np|numpy)\.(lib\.\w+\.)?(load|loadtxt|genfromtxt|fromfile|fromregex|memmap"
+                              r"|open_memmap)\b|^\s*from\s+numpy(\.\w+)*\s+import\s+.*\b(load|loadtxt|genfromtxt"
+                              r"|fromfile|fromregex|memmap|open_memmap)\b"
+                              # pathlib and io reads (`Path.open(` is caught by `open(`)
+                              r"|\.read_(text|bytes)\(|\bFileIO\(")
 OUTSIDE_READ_TOOLS = re.compile(r"libraries\.load|wm\.append|wm\.link|import_scene|import_image")
 DATA_POOLS = ("materials", "images", "node_groups", "worlds")
 

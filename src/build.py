@@ -56,8 +56,11 @@ def main():
     out = os.path.abspath(opt["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=False, relative_remap=True)
-    print("[build] saved %s (%.1f MB) in %.1f s" % (os.path.relpath(out, os.path.dirname(HERE)),
-                                                      os.path.getsize(out) / 1e6, time.time() - t0))
+    try:
+        shown = os.path.relpath(out, os.path.dirname(HERE))
+    except ValueError:  # on another Windows drive there is no relative path
+        shown = out
+    print("[build] saved %s (%.1f MB) in %.1f s" % (shown, os.path.getsize(out) / 1e6, time.time() - t0))
     print("[build] modules not present: %s" % (", ".join(rec["missing"]) or "none"))
 
 

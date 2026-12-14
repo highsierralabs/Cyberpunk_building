@@ -4,6 +4,7 @@ import itertools
 import bpy
 import numpy as np
 
+from cpb.core import scene as cscene
 from cpb_checks import all_ids_with_animation, all_node_trees, check, failed, luminance, passed, skipped
 
 NOT_BLACK_MEAN = 0.004
@@ -11,13 +12,39 @@ NOT_BLACK_P99 = 0.05
 DIFFERENT_MEAN = 0.01
 
 
+def hidden_module_collections(scene):
+    """["CPB_x hidden from render" | "CPB_x excluded in view layer V", ...]: module
+    collections a render of the scene would leave out, by their own setting or a parent's
+    (review round 1, item 15)."""
+    out = []
+
+    def walk(lc, layer, hidden, excluded):
+        c = lc.collection
+        hidden = hidden or c.hide_render
+        excluded = excluded or lc.exclude
+        if c.name.startswith(cscene.COLLECTION_PREFIX):
+            if hidden:
+                out.append("%s hidden from render" % c.name)
+            if excluded:
+                out.append("%s excluded in view layer %s" % (c.name, layer.name))
+        for ch in lc.children:
+            walk(ch, layer, hidden, excluded)
+
+    for vl in scene.view_layers:
+        for ch in vl.layer_collection.children:
+            walk(ch, vl, False, False)
+    return sorted(set(out))
+
+
 @check("file-reopens", req="R1")
 def file_reopens(env):
     """This process opened the saved file without allowing scripts. Fails on an image that
     is not packed or has no pixels, an image node without an image (renders pink), a
-    linked library, an external file path, a text registered to run on load, or a driver
-    whose expression is not simple (it would need scripts)."""
+    linked library, an external file path, a text registered to run on load, a driver
+    whose expression is not simple (it would need scripts), or a module collection (CPB_)
+    hidden from render or excluded in a view layer (its objects would not render)."""
     issues = []
+    issues += hidden_module_collections(bpy.context.scene)
     n_img = 0
     for im in bpy.data.images:
         if im.type in {"RENDER_RESULT", "COMPOSITING"}:

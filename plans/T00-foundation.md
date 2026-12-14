@@ -244,6 +244,26 @@ an empty scene (`--factory-startup`, then `scene.wipe`). The gate deletes and re
     (fault: densities a thousand times smaller; product haze 0.018, ground fog 0.065).
   - `figures-placed` (checks_r5.py): every mesh under a figure root rendered and seen by the
     camera (fault: every figure part hide_render; product 156 meshes).
+- [x] 2026-12-13 review round 1 (repair executor), items 9 and 14-16:
+  - item 9: `src/build.py` prints the absolute path when `os.path.relpath` raises (another
+    Windows drive). A build to a drive letter substituted for a scratch folder (removed after)
+    printed "saved Q:\x.blend" and exited 0.
+  - items 14-16: each check failed on a fault planted in a scratch copy of `src/` and
+    `tests/` outside the tree, and passed on the tree in the gate below; the HEAD version of
+    each check passed the same fault.
+
+    | check | fault | HEAD check | new check |
+    |---|---|---|---|
+    | `cafe-structure` (C20) | the panes' Transmission Weight 0 | PASS | FAIL: 10 panes are not clear glass, e.g. cafe.pane_0 |
+    | `file-reopens` (C21) | `CPB_signs` hide_render | PASS | FAIL: CPB_signs hidden from render |
+    | `file-reopens` (C21) | `CPB_figures` excluded in the view layer | | FAIL: CPB_figures excluded in view layer ViewLayer |
+    | `rebuild-from-source` (C22) | `np.load("heights.npy")` in `street/__init__.py` | PASS | FAIL: src/cpb/street/__init__.py:20 |
+
+    The widened scan caught 17 of 17 sample reads (numpy's readers, `from numpy import load`,
+    `Path.read_text`/`read_bytes`/`open`, `import os, socket`, urllib, `requests.request`,
+    `socket.create_connection`, `__import__("socket")`) and matches nothing in `src/` or
+    `tools/` (`socket` alone is a node socket there, so only the module's functions count).
+  - gate: node scripts/gate.mjs GATE PASS in 66.3 s: 114 unit tests pass, 15 scene checks pass (dark-with-accents median 0.099 against 0.12, accents 2.3%; cafe-window-warm 0.254 against 0.159; loop-seam 0.00001 and 0.1022).
 
 ## 9. Surprises and discoveries
 

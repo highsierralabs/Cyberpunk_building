@@ -12,20 +12,83 @@ WINDOW_BRIGHTER = 1.3
 WINDOW_LUM_MIN = 0.05
 WINDOW_WARM = 1.15
 STEP_GAP_MAX = 0.25
+TRANSMISSION_MIN = 0.5
+"""A pane's Principled BSDF transmits at least this much (Transmission Weight), unless the
+pane's surface is a Glass BSDF (review round 1, item 14: an opaque storefront passed)."""
+
+
+def _surface_shaders(mat):
+    """The shader nodes that feed the material's active output's Surface, through Mix and
+    Add Shader nodes."""
+    nt = mat.node_tree if mat is not None else None
+    if nt is None:
+        return []
+    outs = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"]
+    out = next((n for n in outs if n.is_active_output), outs[0] if outs else None)
+    if out is None or not out.inputs["Surface"].is_linked:
+        return []
+    found, todo, seen = [], [out.inputs["Surface"].links[0].from_node], set()
+    while todo:
+        n = todo.pop()
+        if n.name in seen:
+            continue
+        seen.add(n.name)
+        found.append(n)
+        if n.type in ("MIX_SHADER", "ADD_SHADER"):
+            todo += [lk.from_node for s in n.inputs if s.type == "SHADER" for lk in s.links]
+    return found
+
+
+def pane_transmits(mat):
+    """None when the material is clear glass: its surface reaches a Glass BSDF, or a
+    Principled BSDF with an unlinked Transmission Weight of at least TRANSMISSION_MIN, and it
+    emits nothing (an Emission node or a Principled emission above 0 would light the pane
+    from within, not let the room through). Otherwise why not."""
+    if mat is None:
+        return "no material"
+    shaders = _surface_shaders(mat)
+    if not shaders:
+        return "%s has no surface shader" % mat.name
+    emit = []
+    clear = False
+    for n in shaders:
+        if n.type == "BSDF_GLASS":
+            clear = True
+        elif n.type == "BSDF_PRINCIPLED":
+            tw = n.inputs["Transmission Weight"]
+            if not tw.is_linked and tw.default_value >= TRANSMISSION_MIN:
+                clear = True
+            es, ec = n.inputs["Emission Strength"], n.inputs["Emission Color"]
+            if (es.is_linked or es.default_value > 0.0) and (ec.is_linked or max(ec.default_value[:3]) > 0.0):
+                emit.append(n.name)
+        elif n.type == "EMISSION":
+            s = n.inputs["Strength"]
+            if s.is_linked or s.default_value > 0.0:
+                emit.append(n.name)
+    if emit:
+        return "%s emits (%s)" % (mat.name, ", ".join(emit))
+    if not clear:
+        return "%s does not transmit (no Glass BSDF, no Principled transmission of at least %.1f)" % (
+            mat.name, TRANSMISSION_MIN)
+    return None
 
 
 @check("cafe-structure", req="R2", needs=("cafe",))
 def cafe_structure(env):
     """The café has panes of glass (tagged cpb_glass) facing the street over at least
-    GLASS_AREA_MIN m2, at least INTERIOR_OBJECTS_MIN objects inside its room, a counter
-    (cpb_part=counter), and at least WARM_LIGHTS_MIN warm lights inside that light the room:
-    energy above 0, rendered (not hide_render) and visible to diffuse and glossy rays (a light
-    with those off lights no surface; planted-fault run 2026-12-13)."""
+    GLASS_AREA_MIN m2, each pane's every material clear glass (`pane_transmits`), at least
+    INTERIOR_OBJECTS_MIN objects inside its room, a counter (cpb_part=counter), and at least
+    WARM_LIGHTS_MIN warm lights inside that light the room: energy above 0, rendered (not
+    hide_render) and visible to diffuse and glossy rays (a light with those off lights no
+    surface; planted-fault run 2026-12-13)."""
     objs = module_objects("cafe")
     area = 0.0
+    opaque = []
     for o in objs:
         if o.get("cpb_glass"):
             area += sum(a for n, c, a in world_faces(o) if n.y <= -0.9)
+            mats = [s.material for s in o.material_slots] or [None]
+            opaque += ["%s: %s" % (o.name, why) for why in (pane_transmits(m) for m in mats) if why]
     room = layout.CAFE_ROOM
     interior = [o for o in objs if room.contains(tuple(o.matrix_world.translation), 0.05)
                 and o.matrix_world.translation.y > layout.FACADE_DEPTH]
@@ -36,6 +99,8 @@ def cafe_structure(env):
     issues = []
     if area < GLASS_AREA_MIN:
         issues.append("street-facing glass %.1f m2 < %.0f" % (area, GLASS_AREA_MIN))
+    if opaque:
+        issues.append("%d panes are not clear glass, e.g. %s" % (len(opaque), opaque[0]))
     if len(interior) < INTERIOR_OBJECTS_MIN:
         issues.append("%d objects inside the room < %d" % (len(interior), INTERIOR_OBJECTS_MIN))
     if not counter:
@@ -45,8 +110,8 @@ def cafe_structure(env):
                       "from diffuse/glossy rays)" % (len(lights), WARM_LIGHTS_MIN, len(warm), len(warm) - len(lights)))
     if issues:
         return failed("; ".join(issues))
-    return passed("glass %.1f m2, %d interior objects, counter, %d warm lights inside that render and light "
-                  "diffuse and glossy surfaces" % (area, len(interior), len(lights)))
+    return passed("glass %.1f m2, every pane clear glass, %d interior objects, counter, %d warm lights inside that "
+                  "render and light diffuse and glossy surfaces" % (area, len(interior), len(lights)))
 
 
 @check("cafe-window-warm", req="R2", needs=("cafe",), kind="picture")
