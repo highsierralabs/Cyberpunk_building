@@ -48,12 +48,21 @@ def _faces(o):
 def figures_placed(env):
     """A figure (root tagged cpb_figure = anchor name) at every FIGURE_ANCHORS anchor, its
     root within ANCHOR_XY_MAX m across and ANCHOR_Z_MAX m up of the anchor, with at least
-    FIGURE_FACES_MIN faces in it and its children."""
+    FIGURE_FACES_MIN faces in it and its children, and every mesh under the root rendered
+    and seen by the camera (not hide_render, visible_camera on; planted-fault run 2026-12-13)."""
     roots = {}
     for o in bpy.data.objects:
         if "cpb_figure" in o.keys():
             roots.setdefault(o["cpb_figure"], []).append(o)
     issues = []
+    n_mesh = 0
+    for name, cands in roots.items():
+        meshes = [c for r in cands for c in r.children_recursive if c.type == "MESH"]
+        n_mesh += len(meshes)
+        hidden = [c.name for c in meshes if c.hide_render or not c.visible_camera]
+        if hidden:
+            issues.append("%s: %d of %d meshes hidden from render or camera (e.g. %s)"
+                          % (name, len(hidden), len(meshes), hidden[0]))
     for name, a in layout.FIGURE_ANCHORS.items():
         cands = roots.get(name, [])
         if not cands:
@@ -72,4 +81,5 @@ def figures_placed(env):
         issues.append("figures at unknown anchors: %s" % ", ".join(sorted(extra)))
     if issues:
         return failed("; ".join(issues))
-    return passed("%d figures, each at its anchor" % len(layout.FIGURE_ANCHORS))
+    return passed("%d figures, each at its anchor; %d meshes under them, all rendered and seen by the camera"
+                  % (len(layout.FIGURE_ANCHORS), n_mesh))

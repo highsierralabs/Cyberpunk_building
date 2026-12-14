@@ -18,7 +18,9 @@ STEP_GAP_MAX = 0.25
 def cafe_structure(env):
     """The café has panes of glass (tagged cpb_glass) facing the street over at least
     GLASS_AREA_MIN m2, at least INTERIOR_OBJECTS_MIN objects inside its room, a counter
-    (cpb_part=counter), and at least WARM_LIGHTS_MIN warm lights inside."""
+    (cpb_part=counter), and at least WARM_LIGHTS_MIN warm lights inside that light the room:
+    energy above 0, rendered (not hide_render) and visible to diffuse and glossy rays (a light
+    with those off lights no surface; planted-fault run 2026-12-13)."""
     objs = module_objects("cafe")
     area = 0.0
     for o in objs:
@@ -28,8 +30,9 @@ def cafe_structure(env):
     interior = [o for o in objs if room.contains(tuple(o.matrix_world.translation), 0.05)
                 and o.matrix_world.translation.y > layout.FACADE_DEPTH]
     counter = [o for o in objs if o.get("cpb_part") == "counter"]
-    lights = [o for o in objs if o.type == "LIGHT" and room.contains(tuple(o.matrix_world.translation), 0.2)
-              and o.data.energy > 0 and palette.is_warm(tuple(o.data.color))]
+    warm = [o for o in objs if o.type == "LIGHT" and room.contains(tuple(o.matrix_world.translation), 0.2)
+            and o.data.energy > 0 and palette.is_warm(tuple(o.data.color))]
+    lights = [o for o in warm if not o.hide_render and o.visible_diffuse and o.visible_glossy]
     issues = []
     if area < GLASS_AREA_MIN:
         issues.append("street-facing glass %.1f m2 < %.0f" % (area, GLASS_AREA_MIN))
@@ -38,10 +41,12 @@ def cafe_structure(env):
     if not counter:
         issues.append("no counter (cpb_part=counter)")
     if len(lights) < WARM_LIGHTS_MIN:
-        issues.append("%d warm lights inside < %d" % (len(lights), WARM_LIGHTS_MIN))
+        issues.append("%d warm lights inside that light surfaces < %d (%d warm, %d of them hidden from render or "
+                      "from diffuse/glossy rays)" % (len(lights), WARM_LIGHTS_MIN, len(warm), len(warm) - len(lights)))
     if issues:
         return failed("; ".join(issues))
-    return passed("glass %.1f m2, %d interior objects, counter, %d warm lights" % (area, len(interior), len(lights)))
+    return passed("glass %.1f m2, %d interior objects, counter, %d warm lights inside that render and light "
+                  "diffuse and glossy surfaces" % (area, len(interior), len(lights)))
 
 
 @check("cafe-window-warm", req="R2", needs=("cafe",), kind="picture")

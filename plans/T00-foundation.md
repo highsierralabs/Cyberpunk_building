@@ -231,6 +231,19 @@ an empty scene (`--factory-startup`, then `scene.wipe`). The gate deletes and re
   street bands overlapping); the rain check compared mid-loop (fixed, see Surprises);
   `read_png` moved out of `src/` so the source scan stays strict; a test that assumed no
   module exists rewritten to swap the registry. Failed repairs to one behaviour: 0.
+- [x] 2026-12-13 18:13 Five scene cases tightened after the planted-fault run 2026-12-13 (each
+  fault had passed the whole gate; no new case id; each now fails on its fault, the tree's gate
+  passes in 71.5 s):
+  - `cafe-structure` (checks_r2.py): a warm light counts only if rendered and visible to
+    diffuse and glossy rays (fault: café lights with diffuse/glossy off; product 13 counted).
+  - `neon-present` (checks_r3.py): a tube counts only if its emission colour's saturation is
+    at least 0.6 (fault: every tube white; product 63 of 76 coloured, 0.93 to 0.99, in 9 slots).
+  - `holo-animated` (checks_r3.py): the frame index must reach the image node's Vector through
+    inputs their nodes read (fault: index linked into the Floor node's unused input).
+  - `atmosphere-present` (checks_r3.py): each fog volume's densest density at least 0.005
+    (fault: densities a thousand times smaller; product haze 0.018, ground fog 0.065).
+  - `figures-placed` (checks_r5.py): every mesh under a figure root rendered and seen by the
+    camera (fault: every figure part hide_render; product 156 meshes).
 
 ## 9. Surprises and discoveries
 
