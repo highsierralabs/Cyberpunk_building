@@ -401,13 +401,17 @@ reports the cases `release-file`, `release-stills`, `release-loop`, `release-pho
 - Branch `main`, direct commits. Subjects open with the plan's id (`T02: ` or `T02 M2: `) or
   `RUN: `; ASCII only, at most 72 characters; no AI attribution (the hook refuses it).
 - The orchestrator commits, by path, each finished unit; agents never write to git.
-- The private GitHub remote is pushed by the orchestrator at milestones and at the release.
-  Nothing is made public. The `pre-push` hook scans for home paths, machine names and
-  credentials: never write the account name, a home folder path or the machine's name in a
-  tracked file (use paths relative to the repository).
+- The repository is public under the MIT licence since 2026-12-14 (`plans/T12-public-release.md`),
+  so a push to `main` publishes; nothing deploys from it. Push only when the operator asks.
+  The `pre-push` hook scans text files for home paths, machine names and credentials: never
+  write the account name, a home folder path or the machine's name in a tracked file (use
+  paths relative to the repository). It skips binary files (`git grep -I`): a `.blend`
+  saved from factory startup carried the user's Documents folder until `src/build.py`
+  cleared it (T00, Surprises 15), and the released v1.0.0 file still holds that one path.
 - Hooks: `git config core.hooksPath .githooks` in a fresh clone.
 - Not tracked: `.tmp/`, `build/`, `out/`, `renders/`, `*.blend1`, `.gcg/runs/`,
-  `.gcg/assessments/`.
+  `.gcg/assessments/`, and the showcase film `showcase/cyberpunk_building_showcase.mp4`
+  (`node showcase/showcase.mjs render`, `audio`, `assemble` rebuild it; T11).
 - The rest: `docs/GOVERNANCE.md`.
 
 ## 7. Sources

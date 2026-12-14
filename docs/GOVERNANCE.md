@@ -15,10 +15,10 @@ task branches are pushed.
 | Id scheme | The subject opens with what the commit belongs to: `T05: ` or `T05 M2: ` for a plan's work, `RUN: ` for the run's own files (the design, the run log, the governance files; listed in `plans/README.md`). Enforced by `commit-msg` |
 | Attribution | Off |
 | Tag scheme | `cyberpunk-building-design-<n>` for the approved design and each approved revision of it; `cyberpunk-building-vX.Y.Z` for releases. Annotated, never moved |
-| Line endings | LF-normalized (`* text=auto eol=lf`); Blender files, pictures and video marked `binary` |
+| Line endings | LF-normalized (`* text=auto eol=lf`); Blender files, pictures, video and sound marked `binary` |
 | Gate command | `node scripts/gate.mjs`, which includes `node scripts/plans-check.mjs --unowned`. Before the foundation task has built the gate: `node scripts/plans-check.mjs --unowned` alone |
-| Who pushes, and when | The orchestrator, to the private remote, at milestones and at the release, as the operator approved in the opening answers (the brief: "set up a private remote repo") |
-| A push publishes | Treated as yes, so the tree stays fit to publish. Nothing is public |
+| Who pushes, and when | During the first build, the orchestrator, at milestones and at the release, as the operator approved in the opening answers (the brief: "set up a private remote repo"). After the release: only when the operator asks |
+| A push publishes | Yes. The repository is public under the MIT licence since 2026-12-14, by the operator's decision (`plans/T12-public-release.md`); nothing deploys from it |
 | Gate-then-amend | Off |
 | Parallel work | Shared tree. Each plan's `owns` list is its set of paths; the orchestrator holds RUN's |
 

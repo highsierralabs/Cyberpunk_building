@@ -23,9 +23,11 @@ subjects). Status lives in each plan's frontmatter, not here.
 | [T08-shots](T08-shots.md) | Cameras for the stills and the loop, the render and encode tools, the shot checks | T01 to T07 |
 | [T09-polish](T09-polish.md) | The polish pass from the stills, in the live Blender | T08 |
 | [T10-release](T10-release.md) | The release files, README, build page, screenshots | T09 |
+| [T11-showcase](T11-showcase.md) | After the release, at the operator's request (2026-12-14): a showcase film of the seven stills as slow camera moves with dissolves, over rain, traffic and the café's murmur | T10 |
+| [T12-public-release](T12-public-release.md) | After the release, at the operator's request (2026-12-14): the MIT licence, the history checked, the repository made public | T10, T11 |
 
 Order: `T00 -> T01 .. T07 (in parallel) -> T08 -> stranger's pass -> T09 -> review ->
-repairs -> confirmation -> T10`.
+repairs -> confirmation -> T10`; then `T11`, then `T12`.
 
 ## The working loop for a module task (T01 to T07)
 

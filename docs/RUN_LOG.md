@@ -288,3 +288,20 @@ out of its result file (fixed in T00's gate, 9f44306); the gate receipt went sta
 because a plan file changed (`plans/**` is in the code input set), each time before a commit
 that needed a gate run anyway, so no check ran only for the runner. Check durations from the
 receipts: gate 64.9 s (release candidate), release check about 25 s.
+
+## After the release
+
+- **2026-12-14, going public on hold.** The operator: "We will hold off on going public for
+  a bit."
+- **2026-12-14, T11, the showcase film.** At the operator's request, a 41 s film of the seven
+  stills as slow camera moves joined by dissolves, ending on a pull-back from the coffee shop
+  to the hero, over rain, traffic and the cafe's murmur from three CC0 or public-domain
+  recordings (`plans/T11-showcase.md`). 1,128 frames at 1080p, 32 samples; one re-render of
+  the hero shot after the first film's last dissolve showed NEKO NOIR twice. `check` 9/9;
+  the operator listened and found the sound good. The film is not tracked; its scripts,
+  sound and credits are.
+- **2026-12-14, T12, public under MIT.** The operator: "Go ahead and let's make this public.
+  MIT license." A scan of the whole history found one home-folder path, in the released
+  `.blend` (the file browser's Documents folder that factory startup sets); the operator
+  chose to publish as is, and T00's build now clears it from future files. The README and
+  BUILD.md name the licence and do not mention the film (`plans/T12-public-release.md`).
