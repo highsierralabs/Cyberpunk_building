@@ -155,6 +155,50 @@ by the orchestrator.
   `cpb_module_light`, `cpb_slot`, `cpb_part`, `cpb_instancer`. Read the docstrings in
   `scene.py` for which check reads each. An untagged thing is invisible to the checks.
 
+### Observed in wave 1
+
+- `Canvas.to_image(name)` replaces an image of the same name; a material made earlier keeps
+  pointing at the removed image and renders pink. Make each material and its image once
+  `[O: T03]`.
+- `core.materials.is_emissive` reads a socket's current value, not its animation: a neon
+  tube that starts the loop dark is not counted by `neon-present` `[O: T05]`.
+- Hologram emission much above 2 turns pastel under AgX; about 1.8 keeps the colours. A
+  uniform faint light cone reads as a solid glass box; a ray texture fixes it `[O: T05]`.
+- `core.anim.wave` puts 8 keys in a cycle, so its `cycles` must divide 36 `[O: T06]`.
+- `obj.parent = p` from Python leaves `matrix_parent_inverse` at identity: the child's
+  location and rotation are in the parent's frame `[O: T06]`.
+- For a one-sided clear sheet (an umbrella), Transparent mixed with Glossy reads better than
+  Principled transmission `[O: T06]`.
+- In Cycles 5.2.2 lights are hidden from camera rays but visible to rays through glass: a
+  small point light renders as a white disc through a pane. Set `visible_transmission =
+  False` on lights behind glass `[O: T02]`.
+- The harness stage's ground is at z -0.27, so anything below z 0 shows in harness renders
+  that the street's sidewalk hides in the full scene `[O: T02]`.
+- `core.render.configure` resets `view_settings.look` to None; the whole grade lives in the
+  compositor (`atmos.look`) `[O: T07]`.
+- `atmos` builds first, so no other module's objects exist when it runs: steam rises from
+  `layout.STEAM_VENTS`, drips hang from `layout.AWNING_EDGE` `[O: T07]`.
+- Rain within 1.4 m of the active camera is culled through the Active Camera node, which
+  re-evaluates when `scene.camera` changes; `atmos` sets `transparent_max_bounces` to at
+  least 32 (rain, steam cards and holograms stack transparent layers) `[O: T07]`.
+- Python's `open(p, "w")` writes CRLF on this machine: pass `newline=""` or `"\n"`.
+  `.gitattributes` normalizes on commit, but scripts that hash files see the difference
+  `[O: T02]`.
+- A Bump node fed by a Closest-sampled height map shows nothing (the height is flat inside
+  each texel); world-space normals through a Normal Map node set to World space work
+  `[O: T04]`.
+- `core.materials.wet_ground` reads its puddle mask on UVs; `street` maps it by world
+  position so puddles stay where they were placed `[O: T04]`.
+- A seeded `random.Random` draw can clump (seven TV windows on one wall); draw from a
+  shuffled deck to keep a mix at its weights `[O: T04]`.
+- Transmissive glass blocks a backdrop's glow from lighting sills and balconies outside;
+  window panes have `visible_shadow = False` `[O: T01]`.
+- `--extra-modules` appends to `cpb.__path__`, so it cannot shadow a module already in the
+  tree: fault runs use full scratch copies of `src/` and `tests/` `[O: T01]`.
+- `SLAB_EDGE` (T01) and `GALLERY_ZONE` (T03) overlap at z 4.0 to 4.35 across x 0.3 to 7.6;
+  T01 builds no slab edge across the gallery zone and T03 hides the band with a kerb
+  `[O: T01, T03]`.
+
 ### Animation and the loop
 
 - Every animation is periodic over `core.anim.LOOP_FRAMES` (288 frames at 24 fps), so that
