@@ -368,8 +368,9 @@ def _seating(ctx, t):
     p = Batch()
     for (x, y, z) in ((-4.3, 3.45, 0.74), (-4.05, 3.3, 0.74), (-6.6, 3.05, 0.74), (-6.5, 4.4, 0.74), (tx, ty, 0.74)):
         p.prism(0.06, 0.008, (x, y, z), t("ceramic"), sides=6)
-        p.prism(0.035, 0.075, (x, y, z + 0.008), t("ceramic"), sides=6, r_top=0.042)
-        p.prism(0.03, 0.002, (x, y, z + 0.075), t("coffee"), sides=6)
+        # an open cup (no cap: a top cap would lid the coffee), the coffee 6 mm under the rim
+        p.prism(0.035, 0.075, (x, y, z + 0.008), t("ceramic"), sides=6, r_top=0.042, caps=False)
+        p.prism(0.04, 0.002, (x, y, z + 0.075), t("coffee"), sides=6)
     p.span(-6.62, -6.38, 4.55, 4.72, 0.74, 0.77, t("books"))
     p.prism(0.05, 0.12, (-4.2, 3.4, 0.74), t("jar"), sides=6)
     out.append(p.obj(ctx, "table_things", density=PROP_DENSITY))

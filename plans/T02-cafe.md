@@ -151,6 +151,11 @@ Harness renders looked at (`.tmp/T02/`, 960x540, 32 samples, stage light):
   the stools, the chair and behind the counter; the barista's ghost behind the machine.
 - `--view hero` (`hero_final.png`): the shop is a small warm box low left, as expected with
   no building around it.
+- [x] 2026-12-13 review round 1 (repair executor), item 7: the table cups are open
+  (`caps=False`; a top cap at 0.823 had lidded the coffee at 0.817), and the coffee's radius
+  0.03 -> 0.04 so it fills the cup at its level (the cup is 0.041 there). In the built file
+  `cafe.table_things` has no ceramic face over the coffee. Close render
+  `.tmp/R1/after/cups_close.png`: dark coffee inside open white cups on their saucers.
 
 ## 9. Surprises and discoveries
 
