@@ -227,8 +227,10 @@ by the orchestrator.
 - ffmpeg's `-stream_loop 4` over a PNG sequence drops a frame at each repeat from the second
   on, and the file still probes as 1440 frames. `encode-loop` joins five inputs with the
   concat filter instead `[O: T08]`.
-- The saved file's `scene.cycles.device` is CPU (the build sets no device); a person opening
-  it renders on the CPU unless they choose GPU Compute `[O: T08]`.
+- The build saves `scene.cycles.device = 'GPU'` (since review round 1; before, CPU): a Blender
+  with a compute device set in its preferences uses it, one without renders on the CPU `[O]`.
+- Two builds of the same source are not byte-identical (the .blend hashes differ), so
+  `release-build --resume` refuses after a rebuild: resume only with `--skip-build` `[O: repair 1]`.
 - `cafe-window-warm` passes with a thin margin (window/wall 1.37 against 1.30): light added
   near the storefront can fail it `[O: T08]`.
 - Hero still, 3840x2160 at 256 samples: 159.9 s; loop frames at 1080p: 16 to 17 s at 64
