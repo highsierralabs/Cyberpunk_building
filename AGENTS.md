@@ -403,11 +403,12 @@ reports the cases `release-file`, `release-stills`, `release-loop`, `release-pho
 - The orchestrator commits, by path, each finished unit; agents never write to git.
 - The repository is public under the MIT licence since 2026-12-14 (`plans/T12-public-release.md`),
   so a push to `main` publishes; nothing deploys from it. Push only when the operator asks.
-  The `pre-push` hook scans text files for home paths, machine names and credentials: never
-  write the account name, a home folder path or the machine's name in a tracked file (use
-  paths relative to the repository). It skips binary files (`git grep -I`): a `.blend`
+  The `pre-push` hook (kit 1.1) scans every tracked file, binary ones as bytes, for home
+  paths, machine names and credentials: never write the account name, a home folder path
+  or the machine's name in a tracked file (use paths relative to the repository). A `.blend`
   saved from factory startup carried the user's Documents folder until `src/build.py`
-  cleared it (T00, Surprises 15), and the released v1.0.0 file still holds that one path.
+  cleared it (T00, Surprises 15); the released v1.0.0 file still holds that one path and is
+  allowed in `.githooks/safety-allow` (`docs/GOVERNANCE.md`).
 - Hooks: `git config core.hooksPath .githooks` in a fresh clone.
 - Not tracked: `.tmp/`, `build/`, `out/`, `renders/`, `*.blend1`, `.gcg/runs/`,
   `.gcg/assessments/`, and the showcase film `showcase/cyberpunk_building_showcase.mp4`

@@ -1,0 +1,4 @@
+# The released v1.0.0 .blend holds one home-folder path (the file browser's Documents
+# folder that factory startup sets). Published as is by the operator's choice, 2026-12-14;
+# see docs/GOVERNANCE.md and plans/T12-public-release.md. New builds do not carry it.
+^docs/release/cyberpunk_building\.blend:binary:

@@ -35,6 +35,12 @@ They validate only. They never stage, write or commit.
 - Every change goes through the plan that owns its path (`plans/`, one owner per path,
   checked by `node scripts/plans-check.mjs --unowned`).
 - The design in `architecture.md` changes only as its "What is agreed" section says.
+- The hooks are kit 1.1 (since 2026-12-14), whose public-safety scan reads binary files
+  too. `.githooks/safety-allow` allows one file, `docs/release/cyberpunk_building.blend`:
+  the released v1.0.0 file holds one home-folder path (the Shading workspace's file browser
+  folder, which factory startup sets), and the operator chose to publish the history as it
+  is rather than rewrite it (`plans/T12-public-release.md`). The build no longer writes it
+  (T00-D16); a new release of the file should drop the allow line.
 - The live Blender session that the Blender MCP drives is a shared resource: only the
   orchestrator, or one agent it names at a time, drives it. Parallel work uses headless
   Blender.
