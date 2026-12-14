@@ -41,7 +41,52 @@ rest. Stills kept before and after each change, at full frame and close.
 
 **The list** (each item with the still or the steps that show it):
 
-- (kept from the first picture onward by the orchestrator)
+Kept from the first picture onward by the orchestrator (source: the executor's report or
+the still named).
+
+- P-01 (T05 report) Holograms are flat panels: at a grazing angle they thin to a line, and
+  seen from behind the picture is mirrored. Check from every still's camera.
+- P-02 (T05 report) The ticker crawl jumps 4 texels a step, cutting letters mid-glyph; an
+  LED-ticker read. Decide whether a 1-texel step reads better.
+- P-03 (T05 report) The `stair_side` sign is mostly hidden behind the stair from the hero
+  view (where the layout puts it).
+- P-04 (T05 report) The layout's `hero` view cuts off the top of the vertical banner and
+  leaves out the roof billboard (`.tmp/T05/hero_neon9_big.png`). For T08's hero framing.
+- P-05 (T06 report) In the `cafe` view the umbrella walker (anchor x -5.5) stands in front
+  of customer_window_1 (x -6.0) and hides them (`.tmp/T06/j5_cafe.png`). Camera or anchor.
+- P-06 (T06 report) The barista is hidden below the neck by the espresso machine from the
+  street; only her head shows.
+- P-07 (T06 report) Limbs are plain tapered shapes, hands mittens; plain in close-ups. The
+  clear umbrella reads dark against the night sky. At hero distance people read only by
+  their glowing accents.
+- P-08 (T03 report) From street height the treads and yellow nosings are hidden behind the
+  stringers; the lamp poles look spindly; the mesh infill may shimmer at 1080p; gallery
+  undersides plain; laundry flat panels; mailbox labels squiggles.
+- P-09 (T07 report) The roof plume is faint from the street and mostly hidden behind T01's
+  stair hut in the roof view. Rain is grey-white, picking up neon colour only near a sign.
+  The stair bay stays a little hazy.
+- P-10 (T02 report) From street level the awning reads as a dark band (stripes only from
+  above); anything on its front edge above z 3.13 hides the sign's lower half from the
+  cafe view. The R of the sign stutters only once a loop. White paint specks on the brick
+  up close. Upper back wall and ceiling very dark. Espresso steam faint.
+- P-12 (T01 report) At night the facade's forms (balconies, AC units, cornice) read only near
+  lit windows; they need fill from atmos or spill from signs and the street lamp. Most roof
+  clutter is hidden by the cornice line from the street. Dishes read as plain discs. The
+  faint "HOTEL" ghost mural behind the koi hologram may compete with it
+  (`building.mural_0`). The 8 m facade textures repeat on a wide still.
+- P-13 (T04 report) Street-level props read very dark in the hero; lamp and vending light
+  may need raising. Puddle edges are 10 cm pixels, chunky in the street view. Road texture
+  repeats every 8 m; centre dashes jagged at the street view's feet. Neighbour windows all
+  one size (a regular grid). The right neighbour's side face above the eaves (x 8, z 20.1
+  to 22.5) is a big flat dark plane.
+- P-14 (orchestrator, live Blender look of the full scene at 16:32, kept outside the build
+  as `r9/2026-12-13_1632_wave1_hero_live.png`) The building's facade between windows is
+  black, so the building as a form barely reads behind its signs; the café's warm interior
+  and the stair are dim at hero distance; the bottom 15% of the frame (wet street) is near
+  black. Signs and holograms dominate.
+- P-11 (orchestrator, `.tmp/T07/z_hero_f145.png`) The lower third of the hero (street level:
+  café, entrance, props) is dark and small compared with the signs above; the café's warm
+  interior barely reads at hero distance. The hero's composition is T08's first job.
 
 ## 6. Validation and acceptance
 
