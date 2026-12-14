@@ -1,7 +1,7 @@
 ---
 id: T12-public-release
 title: Public release - the MIT licence, and the repository made public
-status: in-progress
+status: done
 depends_on: [T10, T11]
 owns: [plans/T12-public-release.md, LICENSE]
 reads: [architecture.md, AGENTS.md, README.md, docs/BUILD.md, docs/GOVERNANCE.md, .githooks/**]
@@ -55,8 +55,15 @@ still v1.0.0; the showcase and the licence are later commits on `main`), branch 
 - [x] 2026-12-14 M2: `LICENSE` copied byte for byte from `Platonic_solids_viewer/LICENSE`
   (same MD5); the README, BUILD.md, the profile, `AGENTS.md`, `architecture.md` and the run
   log revised.
-- [ ] M3
-- [ ] M4
+- [x] 2026-12-14 M3: `node scripts/gate.mjs` GATE PASS in 64.7 s (21 cases);
+  `plans-check --unowned` OK (13 plans). Six commits by path, f0a9c7e to f1e6171, none
+  with attribution, every subject at most 72 characters; the sound files went in as
+  binary. `public-safety.sh HEAD` passed, and the `pre-push` hook passed on
+  `git push origin main` (186299a..f1e6171).
+- [x] 2026-12-14 M4: `gh repo edit --visibility public`. Read back with `gh repo view`:
+  PUBLIC, licence `mit`. Read anonymously (no token): the API gives `"private": false`,
+  `"spdx_id": "MIT"`; README.md, LICENSE, `showcase/audio/CREDITS.md` and a release still
+  answer 200 from raw.githubusercontent.com; the showcase film's path answers 404.
 
 ## 9. Surprises and discoveries
 
@@ -78,4 +85,15 @@ still v1.0.0; the showcase and the licence are later commits on `main`), branch 
 
 ## 12. Outcomes and retrospective
 
-Written when M4 is done.
+https://github.com/highsierralabs/Cyberpunk_building is public under the MIT licence since
+2026-12-14, with its whole history: the design, the plans, the run log, the release files
+of v1.0.0 and, since this task, the showcase's scripts, sound and credits (the film itself
+is not tracked). Nothing deploys from it.
+
+Known and accepted: the released v1.0.0 `.blend` holds one home-folder path with the
+account name (section 9). Future builds do not (T00-D16).
+
+For the workspace: the kit's `public-safety.sh` skips binary files, so a path inside a
+`.blend`, a picture's metadata or any other binary is not scanned before a push. A
+repository that publishes binaries needs another scan for them; this one used
+`.tmp/T12/scan_history.mjs` (not tracked).
