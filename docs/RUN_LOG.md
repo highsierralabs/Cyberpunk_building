@@ -106,6 +106,11 @@ approval; no second question was asked.
 - 16:32, R9: the full scene rebuilt in the operator's live Blender through the MCP (`mcp_rebuild.py`, 878 objects in 3.5 s) and looked at through the hero view (16 samples, 10.2 s); the picture kept outside the build in the review folder, `r9/2026-12-13_1632_wave1_hero_live.png`; 117 active minutes
 - 16:33, T08 executor started (Opus 5.5, background), alone, allowed to drive the live Blender to frame cameras; 118 active minutes
 - 17:33, T08 reported done; checked: the full gate (no `--allow-missing`) through the evidence runner, first inconclusive because the gate left its `scene-checks` member out of its result file (fixed in T00's `scripts/gate.mjs`, 9f44306), then `pass` on all 21 required cases in 64.0 s; check-task T08 PASS 40.6 s; all seven stills looked at. Committed 3161cc8. `loop-seam` added to the contract's gate cases with obligation `r7-loop-seam`; 178 active minutes
+- 17:38, pushed 6d96d05 with the full gate green (I-01 closed); 183 active minutes
+- 17:39, candidate release for the stranger's pass started from 6d96d05 (`tools/release-build.mjs`, stills 1920x1080 at 32 samples, loop 1080p at 4 samples) into the review folder outside the build
+- 17:40, R9: T08's scene looked at in the live Blender through `shots.hero` (886 objects, 8 cameras, 16 samples, 11.7 s); picture `r9/2026-12-13_1740_t08_hero_live.png` in the review folder. Planted-fault agent started (Opus 5.5, background), on copies outside the tree; 185 active minutes
+- 18:03, planted faults reported: 3 of 12 output paths caught, 9 gaps (`docs/verification/planted-faults.md`); the same agent sent back at 18:04 to close 8 gaps by tightening existing cases, the ninth (a softened texture) named in architecture §6 as resting on inspection
+- 18:05, candidate done in 26.6 min (289 frames at 5.09 s; seam 0.000000 / 0.1017); 18:06 stranger's pass started (Sonnet 5.5, background) from the workspace root, so the build's notes were not in its context (a probe agent started there listed only the user's and the workspace's instruction files); 211 active minutes
 
 **Waits on the operator.**
 
@@ -133,6 +138,7 @@ marked as testing.
 
 | Round | When | What was reviewed | Reviewer | Model as reported | Findings | Confirmed | Fixed in |
 |---|---|---|---|---|---|---|---|
+| Stranger's pass (testing, not a round) | 2026-12-13 18:06 | Candidate release from 6d96d05, a copy outside the build folder (`stranger/candidate` in the review folder): the .blend, 7 stills at 1080p/32 spp, the loop at 4 spp, the phone copy. Brief: architecture §1's promises as text, nothing else of the build | Claude subagent, hands-on (headless Blender, ffmpeg, its own renders) | Sonnet 5.5 (as launched) | 18:16. Every promise kept or partly kept, none missed. Partly: building/café (customers not found, espresso machine not seen), people (stair person a silhouette). Found: NEKO NOIR's N struck by a post cap and the can hologram; HEIWA-SO never legible; OPEN neon over the menu; dithered steam blob; loop crops the roof; loop file with two keyframes in 288 frames; colour matrix untagged; saved file renders on CPU at 4K/256. Weakest: the roof still, then the café interior. Of how it was made it saw only object and collection names and the build log stored in the scene (`cpb_build`), no source or notes | Items on T09's list as P-22 to P-30; the two encoding notes to T08 | T09 (pending); T08 (pending) |
 
 ## Decisions made for the operator
 
