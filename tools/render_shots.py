@@ -117,7 +117,12 @@ def render_loop(opt):
     cam = cams["loop"]
     a, b = (1, 288)
     if opt["frames"]:
-        a, b = (int(v) for v in opt["frames"].split("-"))
+        try:
+            a, b = (int(v) for v in opt["frames"].split("-"))
+        except ValueError:
+            raise SystemExit("[render] --frames takes A-B, not %r" % opt["frames"])
+        if a > b:
+            raise SystemExit("[render] --frames %s is reversed: the first frame must not be after the last" % opt["frames"])
     res, samples = _res(cam, opt["res"]), _samples(cam, opt["samples"])
     info = _setup(sc, cam, res, samples)
     sc.render.use_persistent_data = True

@@ -17,10 +17,15 @@
 //                  145 and 289 when they are kept (--frames DIR, else <dir>/frames, else
 //                  renders/release_frames); if none are found it says so. The seam of the
 //                  video itself is held by the frame count (no repeated frame at the wrap).
+//                  The video is decoded too (frames 1 and 145 at 480x270): frame 145 must
+//                  differ from frame 1 by at least MID_MIN, so a frozen video fails.
 //   release-phone  cyberpunk_building_loop_phone.mp4: H.264 Main, level at most 4.1,
 //                  yuv420p, faststart (moov before mdat), exactly 1440 decoded frames (five
 //                  loops) and 60 s within half a frame, 1920x1080 at 24 fps, no audio, at most
-//                  50 MB.
+//                  50 MB. Decoded at 480x270: the first frame of each of the five passes
+//                  matches frame 1 within PASS_MATCH_MAX and the middle frame of each pass
+//                  differs from frame 1 by at least MID_MIN, so a copy that freezes or slips
+//                  after its first pass fails.
 // Prints each case. Under the evidence runner (GCG_RUN_ID and GCG_RESULT set) writes the
 // four cases in the gcg-result/1 form. Exits 1 on a fail; outside the runner also on a skip
 // (a case that could not run).
@@ -28,8 +33,8 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { blenderScript, findBlender, parseArgs, run } from '../scripts/lib/blender.mjs';
 import {
-  DIFFERENT_MEAN, STILL_MEAN_MIN, STILL_P99_MIN, argPath, countFrames, fps, haveFfmpeg, isFaststart, lumaStats,
-  meanAbsDiff, pixels, probe, repoPath, runnerResultFile, seamOf, sh, writeResult,
+  DIFFERENT_MEAN, MID_MIN, STILL_MEAN_MIN, STILL_P99_MIN, argPath, countFrames, fps, haveFfmpeg, isFaststart, lumaStats,
+  meanAbsDiff, pixels, probe, repoPath, runnerResultFile, seamOf, sh, videoFrames, writeResult,
 } from './lib.mjs';
 
 const resultFile = runnerResultFile();
@@ -52,6 +57,11 @@ const PHONE_TOL_S = 0.5 / FPS;
 // planted-fault run 2026-12-13: a loop encoded with 289 frames (frame 1 shown twice at each
 // wrap) passed at 12.04 s, and its phone copy at 60.21 s inside the old 1 s tolerance
 const CMP = [480, 270];
+// The first frame of each phone pass against frame 1, decoded at 480x270 (review round 1,
+// item 13): the encoder's noise measured 0.0036 to 0.0039 (T08's frames encoded by
+// encode-loop, 2026-12-13); one frame later (frame 289 against 288) differs by 0.015. A pass
+// that starts on another frame, or a frozen picture, lands above this.
+const PASS_MATCH_MAX = 0.008;
 const ffOk = haveFfmpeg();
 let blender = null;
 try { blender = findBlender(); } catch { blender = null; }
@@ -186,6 +196,14 @@ function videoFacts(file) {
       if (f.size > LIMITS.loop) issues.push(`${(f.size / MB).toFixed(1)} MB > 60 MB`);
       f.frames = countFrames(file);
       if (f.frames !== LOOP_FRAMES) issues.push(`${f.frames} decoded frames, not ${LOOP_FRAMES} (one loop)`);
+      // the video itself moves: decoded frame 145 against frame 1
+      try {
+        const [a, m] = videoFrames(file, [0, LOOP_FRAMES / 2], { w: CMP[0], h: CMP[1] });
+        f.move = meanAbsDiff(a, m);
+        if (f.move < MID_MIN) issues.push(`decoded frame ${LOOP_FRAMES / 2 + 1} differs from frame 1 by only ${f.move.toFixed(4)} < ${MID_MIN} (a frozen video)`);
+      } catch (e) {
+        issues.push(`frames 1 and ${LOOP_FRAMES / 2 + 1} could not be decoded: ${e.message}`);
+      }
     }
     const tried = [o.frames ? argPath(o.frames) : null, join(dir, 'frames'), repoPath('renders', 'release_frames')].filter(Boolean);
     let seam = null;
@@ -197,7 +215,8 @@ function videoFacts(file) {
     if (seam && !seam.ok) issues.push(`seam: ${seam.note}`);
     if (!seam) quals.push(`seam not measured: frames 1, 145 and 289 not found in ${tried.join(' or ')}; only the video's encoding was read`);
     else if (seam.w !== 1920 || seam.h !== 1080) quals.push(`seam measured on ${seam.w}x${seam.h} frames, not the release's 1080p`);
-    const facts = f?.v ? `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height}, ${f.v.r_frame_rate} fps, ${f.v.codec_name} ${f.v.pix_fmt}, ${(f.size / MB).toFixed(1)} MB` : '';
+    const facts = f?.v ? `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height}, ${f.v.r_frame_rate} fps, ${f.v.codec_name} ${f.v.pix_fmt}, ${(f.size / MB).toFixed(1)} MB`
+      + `${f.move !== undefined ? `; decoded frame 145 vs 1: ${f.move.toFixed(4)} (at least ${MID_MIN})` : ''}` : '';
     if (issues.length) report('release-loop', 'fail', issues.join('; '));
     else report('release-loop', 'pass', `${facts}${seam ? `; ${seam.note} (${seamDir})` : ''}`, quals);
   }
@@ -225,10 +244,30 @@ function videoFacts(file) {
       if (Math.abs(fps(f.v) - FPS) > 1e-6) issues.push(`${f.v.r_frame_rate} fps, not ${FPS}`);
       if (f.audio) issues.push(`${f.audio} audio streams`);
       if (f.size > LIMITS.phone) issues.push(`${(f.size / MB).toFixed(1)} MB > 50 MB`);
+      // the five passes play: each starts on frame 1 and moves by its middle
+      const idx = [];
+      for (let k = 0; k < PHONE_LOOPS; k++) idx.push(k * LOOP_FRAMES, k * LOOP_FRAMES + LOOP_FRAMES / 2);
+      try {
+        const fr = videoFrames(file, idx, { w: CMP[0], h: CMP[1] });
+        f.firsts = [];
+        f.middles = [];
+        for (let k = 0; k < PHONE_LOOPS; k++) {
+          const first = meanAbsDiff(fr[0], fr[2 * k]);
+          const mid = meanAbsDiff(fr[0], fr[2 * k + 1]);
+          f.firsts.push(first);
+          f.middles.push(mid);
+          if (first > PASS_MATCH_MAX) issues.push(`pass ${k + 1} starts on a frame ${first.toFixed(4)} from frame 1 (more than ${PASS_MATCH_MAX})`);
+          if (mid < MID_MIN) issues.push(`pass ${k + 1}'s middle frame differs from frame 1 by only ${mid.toFixed(4)} < ${MID_MIN} (frozen)`);
+        }
+      } catch (e) {
+        issues.push(`the passes' first and middle frames could not be decoded: ${e.message}`);
+      }
     }
     if (issues.length) report('release-phone', 'fail', issues.join('; '));
     else report('release-phone', 'pass', `H.264 ${f.v.profile} level ${(Number(f.v.level) / 10).toFixed(1)}, ${f.v.pix_fmt}, faststart, `
-      + `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height} ${f.v.r_frame_rate} fps, no audio, ${(f.size / MB).toFixed(1)} MB`);
+      + `${f.frames} frames, ${f.duration.toFixed(2)} s, ${f.v.width}x${f.v.height} ${f.v.r_frame_rate} fps, no audio, ${(f.size / MB).toFixed(1)} MB; `
+      + `decoded passes: first frames within ${Math.max(...f.firsts).toFixed(4)} of frame 1 (at most ${PASS_MATCH_MAX}), `
+      + `middles at least ${Math.min(...f.middles).toFixed(4)} from it (at least ${MID_MIN})`);
   }
 }
 

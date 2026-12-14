@@ -241,6 +241,46 @@ opened and looked at:
 - Loop camera at frames 1 and 145 in the live Blender: the street level and lower floors with
   the koi, banner, café, stair and ZUZU; frame 145 is 1.8 m to the left with the pan turned
   back toward the building.
+- [x] 2026-12-13 review round 1 (repair executor), items 1-3 and 10-13:
+  - item 1 (R6): hero lens 15 -> 14 mm, shift kept at 0.19. Projected on the built file
+    (frame y, 0 bottom, 1 top): `building.warning_light` top 1.025 -> 0.967, `building.mast`
+    1.022 -> 0.965; the near sidewalk edge 0.083 -> 0.089, the café 0.090 to 0.244; the frame
+    only widens at the sides. Looked at `.tmp/R1/before/hero.png` and `.tmp/R1/after/hero.png`
+    (1920x1080, 32 samples) and a crop of the top: the mast and its red light inside the top
+    edge with about 35 px to spare; café, street, the stair's foot and every neon still in.
+  - item 2: stairway lens 21 -> 17 mm, target z 4.5 -> 4.0. Flight 1's treads y -0.101 ->
+    0.068 (bottom), the sidewalk under its foot -0.124 -> 0.034, door 201's top 1.003 -> 0.960,
+    gallery 1's top 0.884. Looked at `.tmp/R1/after/stairway.png` and a brightened crop of the
+    foot: the first treads and the sidewalk with its yellow edge line under them are in, both
+    galleries with doors 101-103 and 201-203.
+  - item 3: `shots.build` sets `scene.cycles.device = "GPU"`; read back from the saved build:
+    `GPU`. Preferences untouched. This replaces the 17:00 decision and the "leaves the device
+    alone" line under Interfaces (not edited here: Progress lines only).
+  - item 10: `release-build` writes `release_stamp.json` beside the frames (SHA-256 of the
+    .blend, `--loop-res` and `--loop-samples`, "camera" for the camera's own) and deletes old
+    `frame_NNNN.png` on a run without `--resume`. `--resume` refused, saying why, on: frames
+    with no stamp; a stamp with other samples; a stamp with another .blend hash; `--resume`
+    without `--skip-build` while frames are there (two builds of the same source were not
+    byte-identical, so a rebuild can never match); with a matching stamp it kept all 289
+    frames and encoded (scratch run, 96x54 frames).
+  - item 11: `encode-loop` fails when ffmpeg prints any line at `-v error`, and unless
+    ffprobe `-count_frames` reads exactly the expected frames. Scratch frames: a PNG with 64
+    flipped bytes (ffmpeg exit 0, 288 frames, "inflate returned error -3") fails on the
+    diagnostic; an empty PNG (exit 0, no message, 99 frames) fails on the count; clean frames
+    pass (288 and 1440). Not caught: a PNG truncated mid-stream decodes as a partial picture
+    with no message.
+  - item 12: a reversed range (`--frames 8-1`) is refused by `frameRange` (render-loop exits
+    1) and by `render_shots.py` ("[render] --frames 8-1 is reversed", exit 1); nothing rendered.
+  - item 13 (C17): `release-loop` decodes frames 1 and 145 of the MP4 at 480x270 (MID_MIN);
+    `release-phone` decodes the first and middle frame of each of the five passes: first
+    within PASS_MATCH_MAX 0.008 of frame 1 (encoder noise measured 0.0036 to 0.0039; one
+    frame later is 0.015), middle at least MID_MIN from it. About 1.5 s for both files.
+
+    | case | fault (scratch release folder) | old check | new check |
+    |---|---|---|---|
+    | release-loop | loop of frame 1 held 288 frames, real seam PNGs kept | PASS | FAIL: decoded frame 145 differs from frame 1 by only 0.0016 |
+    | release-phone | first pass real, then frame 288 held to 1440 frames | PASS | FAIL: pass 2-5 start 0.0153 from frame 1, middles 0.0153 |
+    | both | T08's frames encoded by today's encode-loop | | PASS: 0.1008; firsts within 0.0039, middles at least 0.1005 |
 
 ## 9. Surprises and discoveries
 

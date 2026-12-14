@@ -13,11 +13,13 @@
 // concat filter. Both convert RGB to YUV with the BT.709 matrix and say so in the stream
 // (a player that is not told assumes BT.709 for HD, while ffmpeg converts with BT.601 by
 // default), with a keyframe every two seconds (the stranger's pass, 2026-12-13, found the
-// loop file with two keyframes in 288 frames and an untagged matrix).
+// loop file with two keyframes in 288 frames and an untagged matrix). An encode fails when
+// ffmpeg prints any diagnostic (it exits 0 after a PNG it could not decode, with a frame lost
+// or repeated) and unless ffprobe decodes exactly the expected frames from the written file.
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs, secs } from '../scripts/lib/blender.mjs';
-import { argPath, haveFfmpeg, repoPath, sh } from './lib.mjs';
+import { argPath, countFrames, haveFfmpeg, repoPath, sh } from './lib.mjs';
 
 const o = parseArgs(process.argv.slice(2), ['--frames', '--out', '--phone', '--count', '--crf', '--fps']);
 const frames = o.frames ? argPath(o.frames) : repoPath('renders', 'loop');
@@ -66,7 +68,20 @@ function encode(label, file, extra, loops = 1) {
     console.log(`[encode] ${label} FAILED: ${r.err.trim().split('\n').slice(-3).join(' | ')}`);
     return false;
   }
-  console.log(`[encode] ${label}: ${file} (${(statSync(file).size / 1e6).toFixed(2)} MB, ${count * loops} frames) in ${secs(Date.now() - t0)}`);
+  // -v error prints only errors: any line is a frame that did not decode cleanly
+  const diag = r.err.trim().split(/\r?\n/).filter((l) => l.trim());
+  if (diag.length) {
+    console.log(`[encode] ${label} FAILED: ffmpeg exited 0 but printed ${diag.length} diagnostic line(s): `
+      + `${diag.slice(0, 3).join(' | ')}${diag.length > 3 ? ' | ...' : ''}`);
+    return false;
+  }
+  const want = count * loops;
+  const got = countFrames(file);
+  if (got !== want) {
+    console.log(`[encode] ${label} FAILED: ffprobe decodes ${got ?? 'no'} frames from ${file}, not ${want}`);
+    return false;
+  }
+  console.log(`[encode] ${label}: ${file} (${(statSync(file).size / 1e6).toFixed(2)} MB, ${got} frames decoded) in ${secs(Date.now() - t0)}`);
   return true;
 }
 

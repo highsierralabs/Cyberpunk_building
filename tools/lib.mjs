@@ -84,6 +84,22 @@ export function pixels(file, { w, h, frame } = {}) {
   return { w: W, h: H, data: new Uint8Array(r.out.buffer, r.out.byteOffset, r.out.length) };
 }
 
+/** Frames of a video by index (0 is the first), decoded in one pass and scaled to w x h:
+ *  [{w, h, data}] in the order of `indices`. Decodes the stream up to the last index only. */
+export function videoFrames(file, indices, { w = 480, h = 270 } = {}) {
+  const want = [...new Set(indices)].sort((a, b) => a - b);
+  const sel = want.map((n) => `eq(n\\,${n})`).join('+');
+  const r = sh('ffmpeg', ['-v', 'error', '-i', file, '-vf', `select=${sel},scale=${w}:${h}:flags=area`,
+    '-fps_mode', 'passthrough', '-frames:v', String(want.length), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+  if (r.code !== 0) throw new Error(`ffmpeg could not read ${file}: ${r.err.trim().split('\n').pop()}`);
+  const size = w * h * 3;
+  if (r.out.length !== size * want.length) {
+    throw new Error(`${file}: ${r.out.length / size} of the frames ${want.join(', ')} decoded`);
+  }
+  const at = new Map(want.map((n, i) => [n, { w, h, data: new Uint8Array(r.out.buffer, r.out.byteOffset + i * size, size) }]));
+  return indices.map((n) => at.get(n));
+}
+
 /** Mean absolute difference of two RGB pictures of the same size, 0-1 scale. */
 export function meanAbsDiff(a, b) {
   if (a.w !== b.w || a.h !== b.h) throw new Error(`sizes differ: ${a.w}x${a.h} and ${b.w}x${b.h}`);
@@ -182,10 +198,12 @@ export function writeResult(file, environment, cases) {
   writeFileSync(file, JSON.stringify(out, null, 1));
 }
 
-/** The frame list of a range "a-b". */
+/** The frame list of a range "a-b", a <= b (a reversed range would render nothing). */
 export function frameRange(s, dflt = [1, 288]) {
   if (!s) return dflt;
   const m = String(s).match(/^(\d+)-(\d+)$/);
   if (!m) throw new Error(`--frames takes a-b, not ${s}`);
-  return [Number(m[1]), Number(m[2])];
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  if (a > b) throw new Error(`--frames ${s} is reversed: the first frame must not be after the last`);
+  return [a, b];
 }

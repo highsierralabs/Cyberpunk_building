@@ -61,17 +61,19 @@ class Shot:
 
 
 STILLS = (
-    Shot("hero", (-1.5, -19.0, 1.8), rotation=(90.0, 0.0, -3.0), lens=15.0, shift=(0.0, 0.19), clip=7.9,
-         note="the whole building and its street from across the road, low, verticals kept; behind the "
-              "opposite wall's plane, clipped past the far sidewalk"),
+    Shot("hero", (-1.5, -19.0, 1.8), rotation=(90.0, 0.0, -3.0), lens=14.0, shift=(0.0, 0.19), clip=7.9,
+         note="the whole building and its street from across the road, low, verticals kept, the roof mast "
+              "and its warning light inside the top edge; behind the opposite wall's plane, clipped past "
+              "the far sidewalk"),
     Shot("cafe", (-2.5, -7.0, 2.65), target=(-3.9, 1.5, 1.7), lens=24.0,
          note="the coffee shop's window and its people from the road's edge: the umbrella walker left of "
               "the window customers (P-05), the street hologram's pole and a parked bicycle framing it; "
               "high enough that the awning's lip clears NEKO NOIR's bottom row and the pole's cap sits "
               "above it, and placed so no customer stands behind the pole or in front of the barista "
               "(T09, P-15, P-23, P-24)"),
-    Shot("stairway", (-0.8, -9.0, 1.7), target=(4.0, -1.0, 4.5), lens=21.0,
-         note="the stair climbing to the right across the stair bay to both galleries and their doors"),
+    Shot("stairway", (-0.8, -9.0, 1.7), target=(4.0, -1.0, 4.0), lens=17.0,
+         note="the stair climbing to the right across the stair bay to both galleries and their doors, "
+              "from its foot on the sidewalk"),
     Shot("holograms", (-3.0, -20.0, 2.0), target=(-4.3, -1.5, 8.6), lens=30.0, clip=9.6,
          note="a long lens through the rain: the drink-can hologram, the koi over the facade and the "
               "dancer on the left neighbour, stacked; behind the opposite wall's plane, clipped"),
@@ -142,7 +144,9 @@ def animate_loop(obj, shot=LOOP, drift=None):
 def build(ctx):
     """Every still camera and the loop camera; the scene camera and the scene's resolution
     and samples are the hero's, so rendering the file as delivered gives the hero. The
-    device is not touched (it is the machine's, set per run by `core.render.configure`)."""
+    scene asks for the GPU (`cycles.device = "GPU"`): a Blender with a compute device in its
+    preferences uses it, one without renders on the CPU (observed). Preferences are not
+    touched (they are the machine's, set per run by `core.render.configure`)."""
     cams = [make_camera(ctx, s, "still") for s in STILLS]
     loop = make_camera(ctx, LOOP, "loop")
     animate_loop(loop)
@@ -152,4 +156,5 @@ def build(ctx):
     sc.render.resolution_percentage = 100
     if hasattr(sc, "cycles"):
         sc.cycles.samples = STILLS[0].samples
+        sc.cycles.device = "GPU"
     return cams + [loop]
