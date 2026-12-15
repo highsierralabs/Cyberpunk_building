@@ -299,7 +299,12 @@ receipts: gate 64.9 s (release candidate), release check about 25 s.
   recordings (`plans/T11-showcase.md`). 1,128 frames at 1080p, 32 samples; one re-render of
   the hero shot after the first film's last dissolve showed NEKO NOIR twice. `check` 9/9;
   the operator listened and found the sound good. The film is not tracked; its scripts,
-  sound and credits are.
+  sound and credits are. Watched on a large TV, the same dissolve still doubled the sign for
+  a few frames: the pull-back began at the dissolve's middle while the cafe was still on
+  screen. The hero shot now opens on the cafe shot's last 24 poses, so that dissolve joins
+  identical pictures; the operator saw the ghosting gone. At their direction the hero shot
+  then held 5 s after the pull-back (306 frames, film 45.75 s; the 45 s rain recording now
+  loops); `check` 9/9.
 - **2026-12-14, T12, public under MIT.** The operator: "Go ahead and let's make this public.
   MIT license." A scan of the whole history found one home-folder path, in the released
   `.blend` (the file browser's Documents folder that factory startup sets); the operator

@@ -40,9 +40,10 @@ const AUDIO_FADE_OUT = 1.7;
 
 /** The three layers: a source, where to start in it, filters, and the loudness the layer
  *  sits at when its envelope is at 0 dB. The coffee shop is heard from the street through
- *  glass: low-passed. */
+ *  glass: low-passed. The rain recording (45 s, made to loop, level from end to end) is
+ *  shorter than the film from its start, so it loops. */
 const LAYERS = [
-  { id: 'rain', file: 'rain-loopable-3.ogg', start: 1.0, filters: 'highpass=f=90', lufs: -24 },
+  { id: 'rain', file: 'rain-loopable-3.ogg', start: 1.0, filters: 'highpass=f=90', lufs: -24, loop: true },
   { id: 'traffic', file: 'urban-street-rainy-afternoon_20-80s.flac', start: 0.0, filters: 'highpass=f=60', lufs: -30 },
   { id: 'cafe', file: 'restaurant-ambience.ogg', start: 30.0, filters: 'highpass=f=150,lowpass=f=1600', lufs: -27 },
 ];
@@ -76,9 +77,11 @@ function ffmpeg(args) {
   return r.err;
 }
 
-/** Integrated loudness and true peak of a file's sound (whole, or `filters` applied). */
-function loudness(file, { ss, t, filters } = {}) {
+/** Integrated loudness and true peak of a file's sound (whole, or `filters` applied;
+ *  `loop` repeats the file). */
+function loudness(file, { ss, t, filters, loop } = {}) {
   const args = [];
+  if (loop) args.push('-stream_loop', '-1');
   if (ss !== undefined) args.push('-ss', String(ss));
   if (t !== undefined) args.push('-t', String(t));
   args.push('-i', file, '-af', [filters, 'ebur128=framelog=quiet:peak=true'].filter(Boolean).join(','), '-f', 'null', '-');
@@ -156,11 +159,11 @@ function audio() {
   const chains = [];
   LAYERS.forEach((L, i) => {
     const file = join(AUDIO_DIR, L.file);
-    const m = loudness(file, { ss: L.start, t: dur, filters: L.filters });
+    const m = loudness(file, { ss: L.start, t: dur, filters: L.filters, loop: L.loop });
     const gain = L.lufs - m.I;
     const env = envelopeExpr(envelope(LEVELS[L.id], tl));
     console.log(`[showcase] ${L.id}: ${L.file} from ${L.start} s, ${m.I.toFixed(1)} LUFS as cut -> gain ${gain.toFixed(1)} dB`);
-    inputs.push('-ss', String(L.start), '-t', String(dur), '-i', file);
+    inputs.push(...(L.loop ? ['-stream_loop', '-1'] : []), '-ss', String(L.start), '-t', String(dur), '-i', file);
     chains.push(`[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,`
       + `${L.filters},volume=${gain.toFixed(2)}dB,volume='${env}':eval=frame[${L.id}]`);
   });

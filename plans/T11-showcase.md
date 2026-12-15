@@ -40,7 +40,7 @@ under "What is agreed" in `architecture.md`.
 - The hero and holograms cameras stand behind the opposite wall and see past it with their
   clip start (AGENTS.md, "Observed by T08"). A moving camera there gets its clip start set
   on every frame from the same far-side sample points as `tests/shots`.
-- Every animation in the scene is periodic over 288 frames, so the film's 984-frame
+- Every animation in the scene is periodic over 288 frames, so the film's 1,098-frame
   timeline runs the rain and holograms on through every dissolve without a seam.
 
 ## 3. Scope
@@ -67,7 +67,9 @@ mention of the film there is a revision of T10, made when the operator asks for 
 - M1: the moves. One camera posed per frame (no keyframes written). Checked with `--check`
   (clip range, anything within 0.5 m of the camera) and contact sheets of each shot's first,
   middle and last frame.
-- M2: the render: 1,128 frames at 1920x1080 (the seven shots, overlapping by the dissolves).
+- M2: the render: 1,128 frames at 1920x1080 (the seven shots, overlapping by the dissolves);
+  1,140 since the hero shot grew to 204 frames (Decision log 16:55), 1,242 since it grew to
+  306 (18:15).
 - M3: the sound: three free recordings, each cut, filtered and given a level per shot that
   changes across the dissolves; mixed, normalized to -19 LUFS, faded in and out.
 - M4: the film: dissolves (ffmpeg `xfade`), a one-second fade in from black and a 0.8 s fade
@@ -76,7 +78,7 @@ mention of the film there is a revision of T10, made when the operator asks for 
   tracked, by the operator's decision of 2026-12-14: the scripts, the sound and the credits
   are committed, and `render`, `audio`, `assemble` rebuild the film).
 
-The shots, in order (6.5 s each, the hero 8 s; dissolves of 1 s; film 41.0 s):
+The shots, in order (6.5 s each, the hero 12.75 s; dissolves of 1 s; film 45.75 s):
 
 | Shot | Move |
 |---|---|
@@ -86,7 +88,7 @@ The shots, in order (6.5 s each, the hero 8 s; dissolves of 1 s; film 41.0 s):
 | roof | circling left round the roof deck, 10 degrees |
 | stairway | crane up 1.0 m beside the stair, the aim rising to the galleries |
 | cafe | circling right round the coffee shop's window, 8 degrees |
-| hero | from the café shot's own framing (where it stands at the middle of the dissolve), held to that middle, then pulled back across the road to the hero in 6 s, widening 24 to 14 mm, and held 1.5 s |
+| hero | the café shot's own last second, pose for pose, under their dissolve; then pulled back across the road to the hero in 6 s, widening 24 to 14 mm, the café orbit coasting to a stop as it goes, and held 5.83 s: 5 s in full, then the film's 0.8 s fade-out |
 
 ## 6. Validation and acceptance
 
@@ -95,7 +97,7 @@ The shots, in order (6.5 s each, the hero 8 s; dissolves of 1 s; film 41.0 s):
   start hides, and its pass out through the fog volumes' back face (Surprises).
 - Contact sheets of every shot's start, middle and end at 640x360, looked at.
 - `node showcase/showcase.mjs check showcase/cyberpunk_building_showcase.mp4` passes: H.264
-  1920x1080 yuv420p at 24 fps with BT.709 tags; 984 frames; AAC 48 kHz stereo of the same
+  1920x1080 yuv420p at 24 fps with BT.709 tags; 1,098 frames; AAC 48 kHz stereo of the same
   length; `+faststart`; -19 +/- 1 LUFS with true peak at most -1 dBTP; no silence of 0.3 s
   between the fades; each shot's middle lit and different from the next; each dissolve's
   middle different from the shots on both sides.
@@ -131,8 +133,41 @@ The render resumes: frames already written are kept (`--skip-existing 1`); delet
   pull-back starts. The pull-back looked at every 24 frames to the fade.
 - [x] 2026-12-14 13:20 `plans-check --unowned` OK (12 plans); `node scripts/gate.mjs` PASS
   (21 cases, 70.5 s). No Blender, ffmpeg or Node process of this task left running.
+- [x] 2026-12-14 (afternoon) The operator watched the film on a large TV: "There is still a double
+  frame at the pullback transition in the hero shot. Maybe just one or two frames."
+- [x] 2026-12-14 16:50 Measured (`.tmp/T11/dissolve_probe.mjs`): no repeated frame (Surprises);
+  the ghost is the pull-back starting at the dissolve's middle. The hero shot now opens on the
+  café shot's last 24 poses (Decision log 16:55); poses checked headless (difference 0 over
+  the dissolve, last pose the hero still exactly); `--check` as before.
+- [x] 2026-12-14 17:31 The hero shot rendered again, 204 frames in 2,107 s; the old frames and
+  film kept in `.tmp/T11/` for comparison. Over the dissolve the new hero frames are the
+  café's: frames 801 to 816 identical (difference 0.0000), 793 to 800 within 0.0005 (about
+  50 scattered pixels a frame, the render's noise in a fresh session).
+- [x] 2026-12-14 17:33 Sound bed made again for 41.5 s (-19.1 LUFS, -5.2 dBTP); film assembled;
+  `check` 9/9 (below). The film's change from frame to frame through the dissolve stays at
+  0.007 (rain only) and rises from frame 816 as the pull-back starts (0.009, 0.017, 0.024,
+  0.028, ...). Looked at: frames 800 to 824 of both films side by side, and the sign at 1:1
+  on frame 810, where the old film shows the whole sign, the cat and the menu doubled and the
+  new one a single picture; the pull-back every 24 frames to the fade.
 
-Failed repairs to any behaviour: 0.
+- [x] 2026-12-14 18:10 The operator: "The ghosting is gone. Let's make the hero shot a hold a
+  little longer after the pullback. Have it hold the scene for 5 seconds after the pullback
+  finishes." The hold grows from 38 to 140 frames (Decision log 18:15); the arrival frame,
+  the hold and the time in full before the fade read back headless (hero frame 166, timeline
+  959; 5.83 s held, 5.03 s before the fade). The rain recording, 45 s, now loops (Decision
+  log 18:15); the looped layer measured (`.tmp/T11/loop_probe.mjs`): 45.75 s, the second pass
+  the file's own start (difference 1.2e-7), no dip in level and no step at the loop point
+  (0.009 against up to 0.107 in the rain before it).
+- [x] 2026-12-14 18:37 The 102 new frames of the hold rendered in 920 s (the hero's first 204
+  frames are unchanged and kept); the second film kept as `.tmp/T11/showcase_v3.mp4`.
+- [x] 2026-12-14 18:40 Sound bed made again for 45.75 s (-19.1 LUFS, -5.0 dBTP); film
+  assembled; `check` 9/9 (below). The film's change from frame to frame falls to the rain's
+  0.007 by frame 957, stays there through the hold with no step where the two renders meet
+  (frames 996 to 997: 0.0085, 0.0071), and rises a little in the fade from frame 1080.
+  Looked at: the arrival, both sides of 996/997, the middle and end of the hold, and the fade.
+
+Failed repairs to any behaviour: 1 (the café→hero dissolve's double image; this is the
+second repair).
 
 ## 9. Surprises and discoveries
 
@@ -157,6 +192,14 @@ Failed repairs to any behaviour: 0.
   at its frame 108 or so; the hero still stands outside them, and Cycles renders the fog
   from there as before (AGENTS.md, "Observed by T08"). `--check` lists them as near the
   camera for that reason.
+- The 12:45 repair matched the two shots at one frame only, the dissolve's middle, where
+  the pull-back began. In the second half of the dissolve the café picture was still on
+  screen (44% falling to 4%) while the pull-back moved away from it: at frames 809 to 812,
+  with the café at 20 to 30%, the two pictures were 6 to 10 px apart at 960 wide (12 to 20
+  px at 1080p). That is what showed on a large TV. It was not a repeated frame: the film's
+  change from frame to frame rises smoothly from 0.006 to 0.04 through the dissolve, with
+  no step near zero. The 13:17 look saw "a faint ghost only in its last few frames" and
+  let it pass; it should have been measured then.
 
 ## 10. Decision log
 
@@ -174,26 +217,31 @@ Failed repairs to any behaviour: 0.
 | 09:31 | The café murmur low-passed at 1.6 kHz and given a level per shot | The shop is heard from the street through glass; loudest on the café and the start of the pull-back, faint on the roof |
 | 09:31 | Loudness -19 LUFS, true peak at most -1 dBTP | A quiet ambience for a phone or a desktop, not a loud one; no music, so no reason to push it |
 | 12:45 | The pull-back starts from the café shot's pose at the middle of their dissolve (timeline frame 805), holds there for the dissolve's first 12 frames, travels 144 frames and holds 36 (replaces the 09:19 start) | In the first film the café→hero dissolve showed two NEKO NOIR signs, one above the other, for most of a second (Surprises). Starting from the café's own pose makes that dissolve a match; the café orbit moves 0.4 degrees either side of the middle, about 10 px. Only the hero shot was rendered again |
+| 16:55 | The hero shot opens on the café shot's last 24 poses, frame for frame, and pulls back only after their dissolve; 204 frames (24 + 144 of travel + 36 held), the film 41.5 s. While the pull-back gathers speed the café orbit runs on and slows to a stop (time constant 24 frames). The pull-back's easing is unchanged (replaces 12:45) | Two renders of the same pose at the same scene frame are the same picture (frame 805 of both: difference 0.0000), so the dissolve can show no double image at all. The travel keeps its 6 s, so the pull-back moves as it did in the film the operator watched; the 0.5 s more needs the sound bed made again for the new length. The coast keeps the orbit's turn from stopping dead at the join |
+| 18:15 | The hero shot holds 138 frames after its last travelling frame (306 frames in all, the film 45.75 s): with the frame it arrives on, 140 frames on the hero still, 5.03 s in full before the film's 0.8 s fade-out | The operator asked for the scene held 5 s after the pull-back finishes; counting the fade-out into the 5 s would have left 4.2 s in full. The poses of the first 204 frames do not change, so only the hold is rendered |
+| 18:15 | The rain layer loops (`-stream_loop -1`), still entered 1 s in | The recording is 45 s, the film 45.75 s from 1 s in. It is made to loop and its level is flat from end to end (-26 to -27 dB RMS in 0.1 s windows at both ends); started at 0 s it would still be 0.75 s short |
 
 ## 11. Outcomes and retrospective
 
-`showcase/cyberpunk_building_showcase.mp4`: 41.0 s, 1920x1080 at 24 fps, 68,096,339 bytes;
+`showcase/cyberpunk_building_showcase.mp4`: 45.75 s, 1920x1080 at 24 fps, 75,582,219 bytes;
 seven shots in the order of the table in section 5, joined by 1 s dissolves, ending held on
 the hero; one continuous sound bed of rain, traffic and the café's murmur, credited in
 `showcase/audio/CREDITS.md`. The operator listened and found the sound good (2026-12-14).
 The film is not tracked (ignored in `.gitignore`); the README and BUILD.md do not mention
 it, by the operator's direction.
 
-`node showcase/showcase.mjs check showcase/cyberpunk_building_showcase.mp4`, 13:17:
+`node showcase/showcase.mjs check showcase/cyberpunk_building_showcase.mp4`, 18:40 (the fourth
+film: the second repair of the café→hero dissolve, which the operator saw gone, and the
+hero held 5 s):
 
 ```
 PASS video: h264 High 1920x1080 yuv420p 24 fps, bt709/bt709/bt709
-PASS frames: 984 frames, the timeline has 984 (41.00 s)
-PASS audio: aac 48000 Hz 2 ch, 41.00 s
+PASS frames: 1098 frames, the timeline has 1098 (45.75 s)
+PASS audio: aac 48000 Hz 2 ch, 45.75 s
 PASS faststart: moov before mdat
-PASS loudness: -19.3 LUFS (target -19), true peak -5.5 dBTP (ceiling -1)
+PASS loudness: -19.3 LUFS (target -19), true peak -5 dBTP (ceiling -1)
 PASS sound-continuous: no silence of 0.3 s or more between the fades
-PASS shots-lit: alley 0.208/0.82, street 0.150/0.64, holograms 0.139/0.69, roof 0.103/0.65, stairway 0.147/0.64, cafe 0.198/0.80, hero 0.156/0.69
+PASS shots-lit: alley 0.208/0.82, street 0.150/0.64, holograms 0.139/0.69, roof 0.103/0.65, stairway 0.147/0.64, cafe 0.198/0.80, hero 0.120/0.65
 PASS shots-differ: 0.129, 0.134, 0.117, 0.130, 0.151, 0.157
 PASS dissolves: mid-dissolve vs nearer shot 0.084, 0.078, 0.074, 0.079, 0.087, 0.063
 CHECK PASS 9/9
@@ -205,5 +253,9 @@ ear is the operator's check, reported good. The scene, the stills, the loop and 
 
 What worked: posing the camera per frame in Python, with the clip start following the pose,
 kept the released file untouched and made a re-render of one shot cheap. What the checks
-missed: a dissolve between two framings of the same subject. Next time, look at every
-dissolve's middle before the full render, from a low-sample preview of both sides.
+missed: a dissolve between two framings of the same subject, twice. The first repair was
+checked at the dissolve's middle only, where it matched by construction; the double image
+was in the frames either side. Next time, measure every frame of a dissolve between two
+moving cameras (the two renders against each other, `.tmp/T11/dissolve_probe.mjs`), not only
+its middle, and do not let "a faint ghost" pass a look unmeasured. Where two shots share a
+subject, join them on identical poses instead of a dissolve between two moves.

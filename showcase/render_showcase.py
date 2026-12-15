@@ -7,7 +7,9 @@
 One camera, `showcase.cam`, is posed frame by frame from `SHOTS` (no keyframes are written
 into the file, and the file is never saved). Each shot is a still's own framing with a
 slow move around it: the still's pose falls half way through the move, except the last
-shot, which pulls back from the coffee shop and lands on the hero still exactly.
+shot, which opens on the coffee shop shot's own last second, pose for pose (so the dissolve
+between them joins two identical pictures), then pulls back and lands on the hero still
+exactly.
 
 Shots overlap by `DISSOLVE` frames on one timeline, so the scene's frame (rain, holograms,
 figures) runs on through every dissolve; frames are written as
@@ -165,18 +167,25 @@ def _crane(still, rise, advance, aim_rise, ease=drift):
     return f
 
 
-def _pull(start, end, hold_in, motion_frames, frames):
-    """Pull back from the Pose `start` to the still `end` exactly: held on start for the
-    first hold_in frames, travelling for motion_frames, then held on end for the rest."""
-    e0 = Vector(start.euler)
+def _pull(lead, lead_frames, end, motion_frames, frames, coast=24.0):
+    """The first lead_frames poses are lead(k), k = 0..lead_frames-1; then pull back from
+    lead's last pose to the still `end` exactly over motion_frames, and hold on end for the
+    rest. While the pull-back gathers speed, lead's own move runs on and slows to a stop
+    (time constant `coast` frames), so the camera's speed carries through the join."""
+    last = lead_frames - 1
     e1 = Vector(end.euler())
 
     def f(t):
         i = t * (frames - 1)
-        tm = min(1.0, max(0.0, (i - hold_in) / max(1, motion_frames - 1)))
+        k = int(round(i))
+        if k <= last:
+            return lead(k)
+        s = i - last
+        start = lead(last + coast * (1.0 - math.exp(-s / coast)))
+        tm = min(1.0, max(0.0, s / max(1, motion_frames - 1)))
         u = land(tm)
         loc = Vector(lerp(start.loc, end.location, u))
-        eul = Vector(lerp(e0, e1, u))
+        eul = Vector(lerp(start.euler, e1, u))
         shift = lerp(start.shift, end.shift, u)
         return Pose(loc, eul, lens_lerp(start.lens, end.lens, u), shift)
     return f
@@ -184,19 +193,28 @@ def _pull(start, end, hold_in, motion_frames, frames):
 
 SHOT_FRAMES = 156
 """6.5 s a shot."""
-HERO_FRAMES = 192
-"""8 s: held on the coffee shop to the dissolve's midpoint, 6 s of pull-back, then 1.5 s
-held on the hero."""
-HERO_HOLD_IN = DISSOLVE // 2
-HERO_MOTION = HERO_FRAMES - HERO_HOLD_IN - 36
+HERO_LEAD = DISSOLVE
+"""The coffee shop shot's last second, under their dissolve."""
+HERO_MOTION = 144
+"""6 s of pull-back."""
+HERO_HOLD_OUT = 138
+"""Frames after the pull-back's last travelling frame. With the frame it arrives on, 140
+frames (5.83 s) on the hero still; the film's 0.8 s fade-out takes the last of them, so the
+scene holds 5 s in full (the operator's direction, 2026-12-14)."""
+HERO_FRAMES = HERO_LEAD + HERO_MOTION + HERO_HOLD_OUT
+"""12.75 s."""
 
 
 def shots():
     st = _stills()
     cafe = _orbit(st["cafe"], -4.0, 4.0)
-    # The pull-back starts where the coffee-shop shot stands at the middle of the dissolve
-    # between them, so the dissolve matches instead of showing two NEKO NOIR signs.
-    cafe_mid = cafe((SHOT_FRAMES - DISSOLVE + HERO_HOLD_IN) / (SHOT_FRAMES - 1))
+
+    # The hero shot opens on the coffee-shop shot's last DISSOLVE poses, frame for frame, so
+    # their dissolve joins two identical pictures; the pull-back starts where the coffee-shop
+    # shot ends. (Starting it at the dissolve's middle left the two shots 10 px and more
+    # apart while both were on screen: NEKO NOIR showed twice.)
+    def cafe_tail(k):
+        return cafe((SHOT_FRAMES - DISSOLVE + k) / (SHOT_FRAMES - 1))
     return [
         ShotMove("alley", SHOT_FRAMES, "push in 1.0 m toward the vending machines through the steam",
                  _push(st["alley"], 1.0)),
@@ -210,8 +228,8 @@ def shots():
                  _crane(st["stairway"], 1.0, 0.8, 1.2)),
         ShotMove("cafe", SHOT_FRAMES, "circling right round the coffee shop's window, 8 degrees",
                  cafe),
-        ShotMove("hero", HERO_FRAMES, "from the coffee shop shot's own framing, pull back across the road to the hero, widening 24 -> 14 mm",
-                 _pull(cafe_mid, st["hero"], HERO_HOLD_IN, HERO_MOTION, HERO_FRAMES)),
+        ShotMove("hero", HERO_FRAMES, "the coffee shop shot's last second, then pull back across the road to the hero, widening 24 -> 14 mm, and hold 5 s",
+                 _pull(cafe_tail, HERO_LEAD, st["hero"], HERO_MOTION, HERO_FRAMES)),
     ]
 
 
